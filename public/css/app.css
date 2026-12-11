@@ -409,7 +409,7 @@ button {
 }
 
 .ac-pill__chevron {
-  color: var(--text-muted);
+  display: flex;
 }
 
 .ac-squares {
@@ -2277,7 +2277,8 @@ button {
 }
 
 .picker-caret svg,
-.chart-filter-caret svg {
+.chart-filter-caret svg,
+.ac-pill__chevron svg {
   width: 18px;
   height: 18px;
 }

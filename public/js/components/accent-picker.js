@@ -2,6 +2,7 @@
 // a row applies at once; the sheet only closes (Fertig, scrim, Escape).
 import { escapeHtml } from "../util/dom.js";
 import { closeDetailSheet, mountSheet } from "./detail-sheet.js";
+import { ICONS } from "./icons.js";
 
 /** @typedef {{ value: string, label: string, isDefault?: boolean }} AccentOption */
 
@@ -19,7 +20,7 @@ export function accentRow(options, current) {
       <span class="ac-pill">
         ${squares()}
         <span class="ac-pill__name" data-accent-name>${escapeHtml(selected.label)}</span>
-        <span class="ac-pill__chevron" aria-hidden="true">⌄</span>
+        <span class="ac-pill__chevron" aria-hidden="true">${ICONS.chevronDown}</span>
       </span>
     </button>`;
 }
