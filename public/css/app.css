@@ -377,7 +377,8 @@ button {
   color: var(--text-muted);
 }
 
-.settings-row .interval-picker {
+.settings-row .interval-picker,
+.settings-row .picker-wrap {
   flex: none;
   align-self: center;
 }
@@ -399,10 +400,10 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 13px 0 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   background: var(--surface);
   font-size: 13px;
   color: var(--text-primary);
@@ -410,6 +411,7 @@ button {
 
 .ac-pill__chevron {
   display: flex;
+  margin-left: -8px; /* no gap before the caret, like the selects */
 }
 
 .ac-squares {
