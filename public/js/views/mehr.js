@@ -12,7 +12,7 @@ import { getCutoffHour, setCutoffHour, getGradeChart, setGradeChart, getAccent, 
 import { CUTOFF_HOUR_OPTIONS } from "../domain/school-day.js";
 import { escapeHtml } from "../util/dom.js";
 import { segmented, setPressed } from "../components/segmented.js";
-import { accentPicker, bindAccentPicker } from "../components/accent-picker.js";
+import { accentRow, openAccentSheet } from "../components/accent-picker.js";
 import { navigate } from "../router.js";
 
 const THEME_OPTIONS = [
@@ -21,10 +21,11 @@ const THEME_OPTIONS = [
   { value: "dark", label: "Dunkel" },
 ];
 const ACCENT_OPTIONS = [
-  { value: "rost", label: "Rost" },
+  { value: "rost", label: "Rost", isDefault: true },
   { value: "pflaume", label: "Pflaume" },
   { value: "gruen", label: "Grün" },
   { value: "petrol", label: "Petrol" },
+  { value: "pink", label: "Pink" },
 ];
 const GRADE_CHART_OPTIONS = [
   { value: "bar", label: "Balken" },
@@ -133,7 +134,7 @@ export async function renderMehr(container) {
               ).join("")}
             </select>
           </label>
-          ${accentPicker(ACCENT_OPTIONS, getAccent())}
+          ${accentRow(ACCENT_OPTIONS, getAccent())}
           <div class="settings-row">
             <span class="settings-text">
               <span class="settings-label">Notendiagramm</span>
@@ -179,9 +180,15 @@ export async function renderMehr(container) {
     setThemePreference(e.target.value);
   });
 
-  bindAccentPicker(container, (value) => {
-    setAccent(value);
-    applyAccent(value);
+  container.querySelector(".ac-setting").addEventListener("click", () => {
+    openAccentSheet(container, {
+      options: ACCENT_OPTIONS,
+      current: getAccent(),
+      onSelect: (value) => {
+        setAccent(value);
+        applyAccent(value);
+      },
+    });
   });
 
   container.querySelector("[data-grade-chart]").parentElement.addEventListener("click", (e) => {

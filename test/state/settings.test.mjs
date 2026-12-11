@@ -86,7 +86,7 @@ describe("getAccent", () => {
   });
 
   test("ignores a stored color it doesn't offer", () => {
-    window.localStorage.setItem("schulblick.accent", "pink");
+    window.localStorage.setItem("schulblick.accent", "lila");
     assert.equal(getAccent(), "rost");
   });
 });
@@ -95,5 +95,10 @@ describe("setAccent", () => {
   test("remembers Petrol", () => {
     setAccent("petrol");
     assert.equal(getAccent(), "petrol");
+  });
+
+  test("remembers Pink", () => {
+    setAccent("pink");
+    assert.equal(getAccent(), "pink");
   });
 });

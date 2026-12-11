@@ -8,7 +8,7 @@
   var THEME_KEY = "schulblick.theme";
   var THEME_COLOR = { light: "#F6F3EE", dark: "#14120F" };
   var ACCENT_KEY = "schulblick.accent";
-  var ACCENT_OPTIONS = ["pflaume", "gruen", "petrol"]; // rost is the default, no attribute
+  var ACCENT_OPTIONS = ["pflaume", "gruen", "petrol", "pink"]; // rost is the default, no attribute
 
   var stored;
   try {
