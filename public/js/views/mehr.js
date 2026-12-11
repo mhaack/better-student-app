@@ -12,7 +12,8 @@ import { getCutoffHour, setCutoffHour, getGradeChart, setGradeChart, getAccent, 
 import { CUTOFF_HOUR_OPTIONS } from "../domain/school-day.js";
 import { escapeHtml } from "../util/dom.js";
 import { segmented, setPressed } from "../components/segmented.js";
-import { accentPicker, bindAccentPicker } from "../components/accent-picker.js";
+import { accentRow, openAccentSheet } from "../components/accent-picker.js";
+import { ICONS } from "../components/icons.js";
 import { navigate } from "../router.js";
 
 const THEME_OPTIONS = [
@@ -21,10 +22,11 @@ const THEME_OPTIONS = [
   { value: "dark", label: "Dunkel" },
 ];
 const ACCENT_OPTIONS = [
-  { value: "rost", label: "Rost" },
+  { value: "rost", label: "Rost", isDefault: true },
   { value: "pflaume", label: "Pflaume" },
   { value: "gruen", label: "Grün" },
   { value: "petrol", label: "Petrol" },
+  { value: "pink", label: "Pink" },
 ];
 const GRADE_CHART_OPTIONS = [
   { value: "bar", label: "Balken" },
@@ -117,23 +119,29 @@ export async function renderMehr(container) {
                 freitags abends und am Wochenende den Montag.
               </span>
             </span>
-            <select id="cutoff-picker" class="interval-picker">
-              ${CUTOFF_HOUR_OPTIONS.map(
-                (h) => `<option value="${h}" ${h === getCutoffHour() ? "selected" : ""}>ab ${h}:00 Uhr</option>`
-              ).join("")}
-            </select>
+            <span class="picker-wrap">
+              <select id="cutoff-picker" class="interval-picker interval-picker--caret">
+                ${CUTOFF_HOUR_OPTIONS.map(
+                  (h) => `<option value="${h}" ${h === getCutoffHour() ? "selected" : ""}>ab ${h}:00 Uhr</option>`
+                ).join("")}
+              </select>
+              <span class="picker-caret" aria-hidden="true">${ICONS.chevronDown}</span>
+            </span>
           </label>
           <label class="settings-row">
             <span class="settings-text">
               <span class="settings-label">Darstellung</span>
             </span>
-            <select id="theme-picker" class="interval-picker">
-              ${THEME_OPTIONS.map(
-                (o) => `<option value="${o.value}" ${o.value === getThemePreference() ? "selected" : ""}>${o.label}</option>`
-              ).join("")}
-            </select>
+            <span class="picker-wrap">
+              <select id="theme-picker" class="interval-picker interval-picker--caret">
+                ${THEME_OPTIONS.map(
+                  (o) => `<option value="${o.value}" ${o.value === getThemePreference() ? "selected" : ""}>${o.label}</option>`
+                ).join("")}
+              </select>
+              <span class="picker-caret" aria-hidden="true">${ICONS.chevronDown}</span>
+            </span>
           </label>
-          ${accentPicker(ACCENT_OPTIONS, getAccent())}
+          ${accentRow(ACCENT_OPTIONS, getAccent())}
           <div class="settings-row">
             <span class="settings-text">
               <span class="settings-label">Notendiagramm</span>
@@ -179,9 +187,15 @@ export async function renderMehr(container) {
     setThemePreference(e.target.value);
   });
 
-  bindAccentPicker(container, (value) => {
-    setAccent(value);
-    applyAccent(value);
+  container.querySelector(".ac-setting").addEventListener("click", () => {
+    openAccentSheet(container, {
+      options: ACCENT_OPTIONS,
+      current: getAccent(),
+      onSelect: (value) => {
+        setAccent(value);
+        applyAccent(value);
+      },
+    });
   });
 
   container.querySelector("[data-grade-chart]").parentElement.addEventListener("click", (e) => {

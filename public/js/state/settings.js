@@ -10,7 +10,7 @@ const GRADE_UNIT_OPTIONS = ["points", "notes"];
 const DEFAULT_GRADE_UNIT = "points";
 // ACCENT_KEY and ACCENT_OPTIONS are duplicated in /theme-init.js; keep them in sync.
 const ACCENT_KEY = "schulblick.accent";
-const ACCENT_OPTIONS = ["rost", "pflaume", "gruen", "petrol"];
+const ACCENT_OPTIONS = ["rost", "pflaume", "gruen", "petrol", "pink"];
 const DEFAULT_ACCENT = "rost";
 
 /** The cutoff hour for "Heute"; anything not on the offered list falls back. */
