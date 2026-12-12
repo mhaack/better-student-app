@@ -33,10 +33,10 @@
 }
 
 [data-accent="pink"] {
-  --a-accent: #B02A65; --a-tint: #FBE7F0; --a-line: #EDB3CC; --a-faded: #C28FA8; --a-rgb: 176, 42, 101;
-  --a-sl: #E07BA8;
-  --a-seq-1: #5E1636; --a-seq-2: #7F3E5C; --a-seq-3: #A06682; --a-seq-4: #C28FA8; --a-seq-5: #E3B7CD; --a-seq-6: #FCE0EE;
-  --a-d-accent: #F4A6C8; --a-d-sticker: #C93A7C; --a-d-tint: #33202A; --a-d-line: #5A3044; --a-d-faded: #8F6375;
+  --a-accent: #C2185B; --a-tint: #FEE4EF; --a-line: #F5ABC8; --a-faded: #C988A5; --a-rgb: 194, 24, 91;
+  --a-sl: #EC7FA6;
+  --a-seq-1: #680C31; --a-seq-2: #883558; --a-seq-3: #A85E7E; --a-seq-4: #C988A5; --a-seq-5: #E9B1CA; --a-seq-6: #FFDDEC;
+  --a-d-accent: #F48FB1; --a-d-sticker: #D02468; --a-d-tint: #361D29; --a-d-line: #602A41; --a-d-faded: #955D71;
 }
 
 /* Only Rost has its own dark chart ramp; the others keep the light charts in dark mode, as designed. */
