@@ -11,9 +11,9 @@ export function mitteilungRow(item, dateLabel = formatFullDate(item.date)) {
   const meta = [dateLabel, item.type].filter(Boolean).map(escapeHtml).join(" · ");
   return `
     <a class="mt-row" href="#/mehr/mitteilungen/${item.id}">
-      <span class="${item.read ? "mt-dot mt-dot--read" : "mt-dot"}" ${item.read ? 'aria-hidden="true"' : 'role="img" aria-label="ungelesen"'}></span>
+      <span class="${item.isNew ? "mt-dot" : "mt-dot mt-dot--read"}" ${item.isNew ? 'role="img" aria-label="ungelesen"' : 'aria-hidden="true"'}></span>
       <div class="mt-text">
-        <div class="${item.read ? "mt-title" : "mt-title mt-title--unread"}">${escapeHtml(item.title)}</div>
+        <div class="${item.isNew ? "mt-title mt-title--unread" : "mt-title"}">${escapeHtml(item.title)}</div>
         ${item.preview ? `<div class="mt-preview">${escapeHtml(item.preview)}</div>` : ""}
         <div class="mt-meta">
           ${meta}
