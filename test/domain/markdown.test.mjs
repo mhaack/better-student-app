@@ -42,6 +42,13 @@ describe("renderMessage", () => {
     );
   });
 
+  test("mailto link becomes an e-mail link, not a new tab", () => {
+    assert.equal(
+      renderMessage("Anmeldung per E-Mail an mich ([anna.mueller@schule.example](mailto:anna.mueller@schule.example))."),
+      '<p>Anmeldung per E-Mail an mich (<a href="mailto:anna.mueller@schule.example">anna.mueller@schule.example</a>).</p>'
+    );
+  });
+
   test("javascript: and data: links stay plain text", () => {
     assert.equal(renderMessage("[klick](javascript:alert(1))"), "<p>[klick](javascript:alert(1))</p>");
     assert.equal(renderMessage("[x](data:text/html,hi)"), "<p>[x](data:text/html,hi)</p>");

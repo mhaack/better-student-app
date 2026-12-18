@@ -1,6 +1,6 @@
 // The Markdown subset announcements use: paragraphs, line breaks, **bold**
 // and links. Nothing from the API is parsed as HTML: text is tokenized, each
-// piece escaped, and only http(s) links survive.
+// piece escaped, and only http(s) and mailto links survive.
 import { escapeHtml } from "../util/dom.js";
 
 const BASE_URL = "https://beste.schule";
@@ -11,19 +11,22 @@ const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
 const ATTACHMENT_PATH = /^\/attachments\/(\d+)$/;
 const SALUTATION = /^(liebe|lieber|sehr geehrte|hallo|guten tag)\b.*,$/i;
 const PREVIEW_LENGTH = 160;
+const SAFE_PROTOCOLS = new Set(["https:", "http:", "mailto:"]);
 
-/** Absolute http(s) URL (relative ones against beste.schule), else null. */
+/** Absolute http(s) or mailto URL (relative ones against beste.schule), else null. */
 function safeUrl(href) {
   try {
     const url = new URL(href, BASE_URL);
-    return url.protocol === "https:" || url.protocol === "http:" ? url : null;
+    return SAFE_PROTOCOLS.has(url.protocol) ? url : null;
   } catch {
     return null;
   }
 }
 
 function linkHtml(url, textHtml) {
-  return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${textHtml}</a>`;
+  // A mailto link opens the mail app; a new tab would stay blank.
+  const target = url.protocol === "mailto:" ? "" : ' target="_blank" rel="noopener noreferrer"';
+  return `<a href="${escapeHtml(url.href)}"${target}>${textHtml}</a>`;
 }
 
 function renderInline(text) {
