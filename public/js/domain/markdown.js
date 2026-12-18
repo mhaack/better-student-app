@@ -5,6 +5,9 @@ import { escapeHtml } from "../util/dom.js";
 
 const BASE_URL = "https://beste.schule";
 const LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+// Also `![](…)`: an embedded image has no text, and the app can't show it inline.
+const ATTACHMENT_LINK = /!?\[([^\]\n]*)\]\(([^)\s]+)\)/g;
+const UNNAMED_ATTACHMENT = "Datei";
 // One pass over the inline syntax: [text](href) | **bold** | bare URL.
 const INLINE = /\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n]+?)\*\*|(https?:\/\/[^\s<>"'()[\]]+)/g;
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
@@ -73,12 +76,12 @@ export function splitAttachments(markdown) {
   const attachments = [];
   const body = String(markdown ?? "")
     .replace(/\r\n?/g, "\n")
-    .replace(LINK, (whole, text, href) => {
+    .replace(ATTACHMENT_LINK, (whole, text, href) => {
       const url = safeUrl(href);
       const id = url?.origin === BASE_URL ? url.pathname.match(ATTACHMENT_PATH)?.[1] : null;
       if (!id) return whole;
       if (!attachments.some((a) => a.id === Number(id))) {
-        attachments.push({ id: Number(id), name: text, url: `${BASE_URL}/attachments/${id}` });
+        attachments.push({ id: Number(id), name: text || UNNAMED_ATTACHMENT, url: `${BASE_URL}/attachments/${id}` });
       }
       return "";
     })

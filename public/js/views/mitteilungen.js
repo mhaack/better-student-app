@@ -124,6 +124,7 @@ export async function renderMitteilung(container, { id }) {
       <div>
         <h1 class="mt-detail-title">${escapeHtml(item.title)}</h1>
         <div class="view-subtitle">${meta}</div>
+        ${item.visibleUntil ? `<div class="view-subtitle">Sichtbar bis ${escapeHtml(formatFullDate(item.visibleUntil))}</div>` : ""}
       </div>
       ${confirmCard(item)}
       <div class="mt-message">${renderMessage(item.body)}</div>

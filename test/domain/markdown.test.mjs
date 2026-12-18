@@ -93,6 +93,12 @@ describe("splitAttachments", () => {
     assert.deepEqual(attachments, [{ id: 7, name: "A.pdf", url: "https://beste.schule/attachments/7" }]);
   });
 
+  test("an embedded image ![](/attachments/:id) becomes an attachment named Datei", () => {
+    const { body, attachments } = splitAttachments("Sportliche Grüße\n\n![](/attachments/88121)");
+    assert.deepEqual(attachments, [{ id: 88121, name: "Datei", url: "https://beste.schule/attachments/88121" }]);
+    assert.equal(body, "Sportliche Grüße");
+  });
+
   test("other links stay in the body", () => {
     const { body, attachments } = splitAttachments("Siehe [Seite](https://example.org/attachments/1).");
     assert.deepEqual(attachments, []);
