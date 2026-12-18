@@ -94,6 +94,23 @@ describe("prepareMitteilungen", () => {
     assert.equal(unreadCount, 3);
   });
 
+  test("an unread letter without a confirmation request is new for 3 days only", () => {
+    // Nothing the reader can do clears it, so it would stay "unread" until read_to.
+    const info = { read_guardians_count: 0, need_confirmation_from_guardian: 0 };
+    const { items, fresh, unreadCount } = prepareMitteilungen(
+      [
+        mapped({ id: 1, read_from: "2026-09-26", ...info }), // 3 days
+        mapped({ id: 2, read_from: "2026-09-25", ...info }), // 4 days
+        mapped({ id: 3, read_from: "2026-09-01", read_guardians_count: 0 }), // asks for confirmation: stays new
+      ],
+      TODAY,
+      "guardian"
+    );
+    assert.deepEqual(items.map((i) => [i.id, i.isNew]), [[1, true], [2, false], [3, true]]);
+    assert.deepEqual(fresh.map((i) => i.id), [1]);
+    assert.equal(unreadCount, 2);
+  });
+
   test("nothing new → empty fresh list", () => {
     const { fresh, unreadCount } = prepareMitteilungen([mapped()], TODAY, "guardian");
     assert.deepEqual(fresh, []);

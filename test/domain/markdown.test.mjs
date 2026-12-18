@@ -42,6 +42,13 @@ describe("renderMessage", () => {
     );
   });
 
+  test("mailto link becomes an e-mail link, not a new tab", () => {
+    assert.equal(
+      renderMessage("Anmeldung per E-Mail an mich ([anna.mueller@schule.example](mailto:anna.mueller@schule.example))."),
+      '<p>Anmeldung per E-Mail an mich (<a href="mailto:anna.mueller@schule.example">anna.mueller@schule.example</a>).</p>'
+    );
+  });
+
   test("javascript: and data: links stay plain text", () => {
     assert.equal(renderMessage("[klick](javascript:alert(1))"), "<p>[klick](javascript:alert(1))</p>");
     assert.equal(renderMessage("[x](data:text/html,hi)"), "<p>[x](data:text/html,hi)</p>");
@@ -84,6 +91,12 @@ describe("splitAttachments", () => {
       "[A.pdf](https://beste.schule/attachments/7) und nochmal [A.pdf](/attachments/7)"
     );
     assert.deepEqual(attachments, [{ id: 7, name: "A.pdf", url: "https://beste.schule/attachments/7" }]);
+  });
+
+  test("an embedded image ![](/attachments/:id) becomes an attachment named Datei", () => {
+    const { body, attachments } = splitAttachments("Sportliche Grüße\n\n![](/attachments/88121)");
+    assert.deepEqual(attachments, [{ id: 88121, name: "Datei", url: "https://beste.schule/attachments/88121" }]);
+    assert.equal(body, "Sportliche Grüße");
   });
 
   test("other links stay in the body", () => {
