@@ -1,7 +1,7 @@
 // The Noten › Diagramm chart bodies: stacked bars, donut and table as HTML strings.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { barChart, distributionTable, donutChart } from "../../public/js/components/grade-charts.js";
+import { barChart, distributionTable, donutChart, gradeDetail } from "../../public/js/components/grade-charts.js";
 import { gradeDistribution } from "../../public/js/domain/grade-distribution.js";
 
 // The design's Sek I example: 27 Noten, 7/10/6/3/1/0 per Note.
@@ -52,26 +52,27 @@ describe("barChart", () => {
     assert.deepEqual(texts(html, "gc-tick"), ["0", "2", "4", "6"]);
   });
 
-  test("draws 16 point bars from 15 to 0, labelling every third", () => {
+  test("draws 16 point bars from 15 to 0, each labelled", () => {
     const entries = Array.from({ length: 16 }, (_, value) => entry(value, "ka"));
     const html = barChart(points(entries), { kaLabel: "Klausuren" });
     assert.equal(count(html, "gc-bar gc-bar--ka"), 16);
-    assert.deepEqual(texts(html, "gc-xlabel gc-xlabel--dense"), ["15", "12", "9", "6", "3", "0"]);
+    assert.deepEqual(texts(html, "gc-xlabel gc-xlabel--dense"), Array.from({ length: 16 }, (_, i) => String(15 - i)));
   });
 
   test("rounds only the top segment of a stack", () => {
     const html = barChart(notes([entry(2, "ka"), entry(2, "sl"), entry(3, "ka")]), { kaLabel: "Klassenarbeiten" });
-    const paths = [...html.matchAll(/class="gc-bar gc-bar--(ka|sl)" d="([^"]+)"/g)];
+    const paths = [...html.matchAll(/class="gc-bar gc-bar--(ka|sl) gc-shape" d="([^"]+)"/g)];
     const [stackedKa, stackedSl, loneKa] = paths.map((m) => m[2]);
     assert.ok(!stackedKa.includes("Q"));
     assert.ok(stackedSl.includes("Q"));
     assert.ok(loneKa.includes("Q"));
   });
 
-  test("is an image whose label sums up each bar", () => {
+  test("is a labelled group whose label sums up each bar", () => {
     const html = barChart(notes(SEK1), { kaLabel: "Klassenarbeiten" });
-    assert.ok(html.includes('role="img"'));
-    assert.ok(html.includes('viewBox="0 0 306 220"'));
+    assert.ok(html.includes('role="group"'));
+    assert.ok(!html.includes('role="img"'));
+    assert.ok(html.includes('viewBox="0 0 306 184"'));
     assert.ok(html.includes("Balkendiagramm, 27 Noten je Note. Note 1: 7 (Klassenarbeiten 2, Sonstige 5);"));
     assert.ok(!html.includes("Note 6: 0"));
   });
@@ -114,8 +115,8 @@ describe("donutChart", () => {
   test("labels point values with P in the colour of their Note", () => {
     const html = donutChart(points([entry(14), entry(14), entry(8)]), { kaLabel: "Klausuren" });
     assert.deepEqual(labels(html), ["2× 14 P", "1× 8 P"]);
-    assert.ok(html.includes('<path class="gc-seg gc-seq-1"'));
-    assert.ok(html.includes('<path class="gc-seg gc-seq-3"'));
+    assert.ok(html.includes('class="gc-seg gc-seq-1 gc-shape"'));
+    assert.ok(html.includes('class="gc-seg gc-seq-3 gc-shape"'));
   });
 
   test("keeps crowded labels at least a line apart in each column", () => {
@@ -138,7 +139,7 @@ describe("donutChart", () => {
 
   test("shows the count and Noten in the centre and every value in the aria-label", () => {
     const html = donutChart(notes(SEK1), KA);
-    assert.ok(html.includes('class="gc-donut__count" x="153" y="94" text-anchor="middle">27</text>'));
+    assert.ok(html.includes('class="gc-donut__count" x="153" y="94" text-anchor="middle" aria-hidden="true">27</text>'));
     assert.ok(html.includes(">Noten</text>"));
     assert.ok(html.includes('aria-label="Kreisdiagramm, Anteil je Note, 27 Noten. 7-mal Note 1; 10-mal Note 2;'));
   });
@@ -150,7 +151,7 @@ describe("donutChart", () => {
 
   test("draws a full ring when all grades are the same Note", () => {
     const html = donutChart(notes([entry(2), entry(2)]), KA);
-    assert.ok(html.includes('<circle class="gc-ring gc-seq-2"'));
+    assert.ok(html.includes('<circle class="gc-ring gc-shape gc-seq-2"'));
     assert.ok(!html.includes("gc-seg"));
     assert.deepEqual(labels(html), ["2× 2"]);
   });
@@ -163,6 +164,60 @@ describe("donutChart", () => {
   test("explains that points are coloured by their Note", () => {
     const html = donutChart(points([entry(14), entry(8)]), { kaLabel: "Klausuren" });
     assert.ok(html.includes('<p class="gc-note">Kräftiger = besser (Farbe je Notenstufe). Klausuren und sonstige Leistungen zusammen.</p>'));
+  });
+});
+
+describe("selectable values", () => {
+  const buttons = (html) =>
+    [...html.matchAll(/role="button" tabindex="0" data-value="(\d+)" aria-pressed="false" aria-label="([^"]+)"/g)].map((m) => [m[1], m[2]]);
+
+  test("makes every bar with grades a button, and no empty one", () => {
+    const html = barChart(notes([entry(2), entry(2), entry(5)]), { kaLabel: "Klausuren" });
+    assert.deepEqual(buttons(html), [["2", "Note 2, 2 Noten"], ["5", "Note 5, 1 Note"]]);
+  });
+
+  test("makes every segment a button, saying Punkt for 1 and Punkte for 0", () => {
+    const html = donutChart(points([entry(1), entry(0)]), { kaLabel: "Klausuren" });
+    assert.deepEqual(buttons(html), [["1", "1 Punkt, 1 Note"], ["0", "0 Punkte, 1 Note"]]);
+  });
+});
+
+describe("gradeDetail", () => {
+  const DETAIL = {
+    value: 2,
+    unit: "notes",
+    total: 3,
+    percent: 37,
+    points: null,
+    subjects: [
+      { subjectId: 3, name: "Deutsch", short: "De", count: 2 },
+      { subjectId: 9, name: "<i>", short: "<i>", count: 1 },
+    ],
+  };
+
+  test("titles the Note with its count and share", () => {
+    const html = gradeDetail(DETAIL);
+    assert.ok(html.includes(">Note 2<"));
+    assert.ok(html.includes(">3 Noten · 37\u00a0%<"));
+  });
+
+  test("links each chip to its subject in the shown Halbjahr", () => {
+    const html = gradeDetail(DETAIL, { intervalId: 12 });
+    assert.ok(html.includes('<a class="gc-chip" href="#/noten/3/12">'));
+    assert.ok(gradeDetail(DETAIL).includes('href="#/noten/3">'));
+  });
+
+  test("puts the point range of a converted Note first", () => {
+    assert.ok(gradeDetail({ ...DETAIL, points: [12, 10] }).includes(">12–10 P · 3 Noten"));
+    assert.ok(gradeDetail({ ...DETAIL, value: 6, points: [0, 0] }).includes(">0 P · 3 Noten"));
+  });
+
+  test("shows a count only for a repeated subject and reads out the full name", () => {
+    const html = gradeDetail(DETAIL);
+    assert.ok(html.includes('<span class="gc-chip__n">2×</span> De'));
+    assert.ok(html.includes('<span class="sr-only">Deutsch, 2 Noten</span>'));
+    assert.ok(!html.includes("1×"));
+    assert.ok(!html.includes("<i>"));
   });
 });
 

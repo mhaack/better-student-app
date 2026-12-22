@@ -3021,6 +3021,140 @@ button {
   font-weight: 600;
 }
 
+.gc-item {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gc-hit {
+  fill: transparent;
+}
+
+.gc-item:focus-visible .gc-hit {
+  stroke: var(--text-primary);
+  stroke-width: 2;
+}
+
+.gc-leader-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10;
+}
+
+.gc-shape {
+  transition: opacity 150ms;
+}
+
+[data-selected] .gc-item[aria-pressed="false"] .gc-shape {
+  opacity: var(--chart-fade);
+}
+
+[data-selected] .gc-item[aria-pressed="false"] :is(.gc-total, .gc-label),
+[data-selected] .gc-item[aria-pressed="false"] .gc-label tspan {
+  fill: var(--text-muted);
+}
+
+.gc-pill {
+  display: none;
+  fill: var(--text-primary);
+}
+
+.gc-item[aria-pressed="true"] .gc-pill {
+  display: inline;
+}
+
+.gc-item[aria-pressed="true"] .gc-xlabel {
+  font-weight: 600;
+  fill: var(--bg);
+}
+
+.gc-item[aria-pressed="true"] .gc-leader {
+  stroke: var(--text-primary);
+}
+
+.gc-item[aria-pressed="true"] .gc-label {
+  font-weight: 700;
+}
+
+.gc-item[aria-pressed="true"] .gc-label tspan {
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+
+.gc-detail {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  /* Room for the card's own padding when scrolled into view. */
+  scroll-margin-bottom: 16px;
+}
+
+.gc-detail-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.gc-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.gc-detail-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.gc-detail-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.gc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gc-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: var(--chip-bg);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.gc-chip:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.gc-chip__n {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gc-shape {
+    transition: none;
+  }
+}
+
 .gc-note {
   margin: 0;
   font-size: 12px;

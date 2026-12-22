@@ -2,17 +2,20 @@
 // They render the body only; the view owns the card, its title and toggles.
 import { pointsToNote } from "../domain/grade-distribution.js";
 import { escapeHtml } from "../util/dom.js";
+import { formatPercent, plural } from "../util/format.js";
 
 const BAR_WIDTH = 306;
-const BAR_HEIGHT = 220;
+const BAR_HEIGHT = 184;
 const AXIS_WIDTH = 24;
-const PLOT_TOP = 8;
-const PLOT_BOTTOM = 28;
+const PLOT_TOP = 10;
+const PLOT_BOTTOM = 24;
 const SEGMENT_GAP = 2;
 const BAR_RADIUS = 4;
 const MAX_TICK_INTERVALS = 4;
 const TICK_STEPS = [1, 2, 4, 5, 10, 20, 25, 50, 100];
-const POINT_LABEL_EVERY = 3;
+const PILL_HEIGHT = 18;
+const PILL_WIDTH = 24;
+const PILL_WIDTH_DENSE = 18;
 
 const DONUT_WIDTH = 306;
 const DONUT_OUTER = 64;
@@ -23,6 +26,7 @@ const LABEL_LINE = 20;
 const LABEL_EDGE = 14;
 const LEADER_OUT = 12;
 const LABEL_COLUMN = 26;
+const SELECTED_SHIFT = 4;
 // "Kräftiger", not the design's "Dunkel": the dark theme flips the ramp so Note 1 stays strongest.
 const DONUT_NOTE = { notes: "Kräftiger = besser.", points: "Kräftiger = besser (Farbe je Notenstufe)." };
 
@@ -30,6 +34,7 @@ const SL_LABEL = "Sonstige Leistungen";
 
 const round = (value) => Math.round(value * 100) / 100;
 const notenWord = (count) => (count === 1 ? "Note" : "Noten");
+const punkteWord = (value) => (value === 1 ? "Punkt" : "Punkte");
 
 /**
  * A y axis ending just above the tallest bar, with at most four tick intervals:
@@ -48,7 +53,13 @@ function niceAxis(max) {
 /** "Note 2", "14 Punkte"; `short` is for the donut labels: "2", "14 P". */
 function bucketName(unit, bucket, short = false) {
   if (unit !== "points") return short ? bucket.label : `Note ${bucket.label}`;
-  return `${bucket.label} ${short ? "P" : "Punkte"}`;
+  return `${bucket.label} ${short ? "P" : punkteWord(bucket.value)}`;
+}
+
+/** The opening tag of a bar or segment: a button for one value. */
+function itemOpen(unit, bucket) {
+  const label = `${bucketName(unit, bucket)}, ${plural(bucket.total, ["Note", "Noten"])}`;
+  return `<g class="gc-item" role="button" tabindex="0" data-value="${bucket.value}" aria-pressed="false" aria-label="${label}">`;
 }
 
 function barLabel(dist, kaLabel) {
@@ -92,32 +103,37 @@ export function barChart(dist, { kaLabel }) {
   for (let tick = 0; tick <= top; tick += step) {
     grid +=
       `<line class="gc-grid" x1="${AXIS_WIDTH}" x2="${BAR_WIDTH}" y1="${round(y(tick))}" y2="${round(y(tick))}"/>` +
-      `<text class="gc-tick" x="${AXIS_WIDTH - 6}" y="${round(y(tick) + 4)}" text-anchor="end">${tick}</text>`;
+      `<text class="gc-tick" x="${AXIS_WIDTH - 6}" y="${round(y(tick) + 4)}" text-anchor="end" aria-hidden="true">${tick}</text>`;
   }
 
   const bars = buckets
     .map((bucket, i) => {
       const cx = AXIS_WIDTH + slot * i + slot / 2;
       const x = cx - barWidth / 2;
-      let out = "";
-      if (bucket.ka) out += `<path class="gc-bar gc-bar--ka" d="${segmentPath(x, barWidth, base, y(bucket.ka), !bucket.sl)}"/>`;
+      let shapes = "";
+      if (bucket.ka) shapes += `<path class="gc-bar gc-bar--ka gc-shape" d="${segmentPath(x, barWidth, base, y(bucket.ka), !bucket.sl)}"/>`;
       if (bucket.sl) {
         const bottom = bucket.ka ? Math.max(y(bucket.ka) - SEGMENT_GAP, y(bucket.total)) : base;
-        out += `<path class="gc-bar gc-bar--sl" d="${segmentPath(x, barWidth, bottom, y(bucket.total), true)}"/>`;
+        shapes += `<path class="gc-bar gc-bar--sl gc-shape" d="${segmentPath(x, barWidth, bottom, y(bucket.total), true)}"/>`;
       }
-      if (bucket.total) {
-        out += `<text class="gc-total" x="${round(cx)}" y="${round(y(bucket.total) - 5)}" text-anchor="middle">${bucket.total}</text>`;
-      }
-      if (!dense || i % POINT_LABEL_EVERY === 0) {
-        const cls = dense ? "gc-xlabel gc-xlabel--dense" : "gc-xlabel";
-        out += `<text class="${cls}" x="${round(cx)}" y="${BAR_HEIGHT - 8}" text-anchor="middle">${escapeHtml(bucket.label)}</text>`;
-      }
-      return out;
+      const cls = dense ? "gc-xlabel gc-xlabel--dense" : "gc-xlabel";
+      const xLabel = `<text class="${cls}" x="${round(cx)}" y="${BAR_HEIGHT - 7}" text-anchor="middle" aria-hidden="true">${escapeHtml(bucket.label)}</text>`;
+      if (!bucket.total) return xLabel;
+      const pillWidth = dense ? PILL_WIDTH_DENSE : PILL_WIDTH;
+      return (
+        itemOpen(dist.unit, bucket) +
+        // The whole column is the tap target, not just the bar.
+        `<rect class="gc-hit" x="${round(AXIS_WIDTH + slot * i)}" y="0" width="${round(slot)}" height="${BAR_HEIGHT}" rx="6"/>` +
+        shapes +
+        `<text class="gc-total" x="${round(cx)}" y="${round(y(bucket.total) - 5)}" text-anchor="middle">${bucket.total}</text>` +
+        `<rect class="gc-pill" x="${round(cx - pillWidth / 2)}" y="${BAR_HEIGHT - 20}" width="${pillWidth}" height="${PILL_HEIGHT}" rx="${PILL_HEIGHT / 2}"/>` +
+        `${xLabel}</g>`
+      );
     })
     .join("");
 
   const baseline = `<line class="gc-baseline" x1="${AXIS_WIDTH}" x2="${BAR_WIDTH}" y1="${round(base)}" y2="${round(base)}"/>`;
-  const svg = `<svg class="gc-bars" viewBox="0 0 ${BAR_WIDTH} ${BAR_HEIGHT}" role="img" aria-label="${escapeHtml(barLabel(dist, kaLabel))}">${grid}${bars}${baseline}</svg>`;
+  const svg = `<svg class="gc-bars" viewBox="0 0 ${BAR_WIDTH} ${BAR_HEIGHT}" role="group" aria-label="${escapeHtml(barLabel(dist, kaLabel))}">${grid}${bars}${baseline}</svg>`;
   return `<div class="gc-chart">${svg}</div>${legend([
     ["ka", kaLabel],
     ["sl", SL_LABEL],
@@ -177,13 +193,14 @@ export function donutChart(dist, { kaLabel }) {
       let shape;
       if (segments.length === 1) {
         // An arc can't start and end on the same point, so a lone value is a full circle.
-        shape = `<circle class="gc-ring ${color}" cx="${cx}" cy="${round(cy)}" r="${(DONUT_OUTER + DONUT_INNER) / 2}" stroke-width="${DONUT_OUTER - DONUT_INNER}"/>`;
+        shape = `<circle class="gc-ring gc-shape ${color}" cx="${cx}" cy="${round(cy)}" r="${(DONUT_OUTER + DONUT_INNER) / 2}" stroke-width="${DONUT_OUTER - DONUT_INNER}"/>`;
       } else {
         const a = s.start + DONUT_GAP / 2;
         const b = s.end - DONUT_GAP / 2;
         const large = b - a > Math.PI ? 1 : 0;
         shape =
-          `<path class="gc-seg ${color}" d="M${at(DONUT_OUTER, a)}A${DONUT_OUTER},${DONUT_OUTER} 0 ${large} 1 ${at(DONUT_OUTER, b)}` +
+          // The offset a selected segment moves by, straight out from the centre.
+          `<path class="gc-seg ${color} gc-shape" data-shift="${round(SELECTED_SHIFT * Math.cos(s.mid))} ${round(SELECTED_SHIFT * Math.sin(s.mid))}" d="M${at(DONUT_OUTER, a)}A${DONUT_OUTER},${DONUT_OUTER} 0 ${large} 1 ${at(DONUT_OUTER, b)}` +
           `L${at(DONUT_INNER, b)}A${DONUT_INNER},${DONUT_INNER} 0 ${large} 0 ${at(DONUT_INNER, a)}Z"/>`;
       }
       const side = Math.cos(s.mid) >= 0 ? 1 : -1;
@@ -195,19 +212,74 @@ export function donutChart(dist, { kaLabel }) {
       const label =
         `<text class="gc-label" x="${columnX + side * 7}" y="${round(y + 4)}" text-anchor="${side > 0 ? "start" : "end"}">` +
         `<tspan class="gc-label__n">${s.bucket.total}×</tspan> <tspan class="gc-label__value">${escapeHtml(bucketName(unit, s.bucket, true))}</tspan></text>`;
-      return shape + leader + label;
+      // Thin segments are hard to hit, so the label and its line count too.
+      const hit =
+        `<rect class="gc-hit" x="${side > 0 ? columnX + 4 : 0}" y="${round(y - LABEL_LINE / 2)}" width="${round(cx - DONUT_OUTER - LABEL_COLUMN - 4)}" height="${LABEL_LINE}" rx="6"/>`;
+      const reach = leader.replace('class="gc-leader"', 'class="gc-leader-hit"');
+      return `${itemOpen(unit, s.bucket)}${hit}${reach}${shape}${leader}${label}</g>`;
     })
     .join("");
 
   const per = unit === "points" ? "Punktzahl" : "Note";
   const summary = segments.map((s) => `${s.bucket.total}-mal ${bucketName(unit, s.bucket)}`).join("; ");
   const svg =
-    `<svg class="gc-donut" viewBox="0 0 ${DONUT_WIDTH} ${height}" role="img" ` +
+    `<svg class="gc-donut" data-count="${count}" data-unit="${unit}" viewBox="0 0 ${DONUT_WIDTH} ${height}" role="group" ` +
     `aria-label="${escapeHtml(`Kreisdiagramm, Anteil je ${per}, ${count} ${notenWord(count)}${summary ? `. ${summary}` : ""}`)}">` +
     marks +
-    `<text class="gc-donut__count" x="${cx}" y="${round(cy + 6)}" text-anchor="middle">${count}</text>` +
-    `<text class="gc-donut__unit" x="${cx}" y="${round(cy + 22)}" text-anchor="middle">${notenWord(count)}</text></svg>`;
+    `<text class="gc-donut__count" x="${cx}" y="${round(cy + 6)}" text-anchor="middle" aria-hidden="true">${count}</text>` +
+    `<text class="gc-donut__unit" x="${cx}" y="${round(cy + 22)}" text-anchor="middle" aria-hidden="true">${notenWord(count)}</text></svg>`;
   return `<div class="gc-chart">${svg}</div><p class="gc-note">${DONUT_NOTE[unit]} ${escapeHtml(kaLabel)} und sonstige Leistungen zusammen.</p>`;
+}
+
+/** The inside of the detail area under a chart, for one value from bucketDetail. */
+export function gradeDetail({ value, unit, total, percent, points, subjects }, { intervalId } = {}) {
+  const title = unit === "points" ? `${value} ${punkteWord(value)}` : `Note ${value}`;
+  let range = "";
+  if (points) range = `${points[0] === points[1] ? points[0] : points.join("–")} P · `;
+  const chips = subjects
+    .map(({ subjectId, name, short, count }) => {
+      const times = count > 1 ? `<span class="gc-chip__n">${count}×</span> ` : "";
+      return (
+        `<li><a class="gc-chip" href="#/noten/${subjectId}${intervalId ? `/${intervalId}` : ""}">` +
+        `<span aria-hidden="true">${times}${escapeHtml(short)}</span>` +
+        `<span class="sr-only">${escapeHtml(name)}, ${plural(count, ["Note", "Noten"])}</span></a></li>`
+      );
+    })
+    .join("");
+  return (
+    `<div class="gc-detail-head"><span class="gc-detail-title">${title}</span>` +
+    `<span class="gc-detail-meta">${range}${plural(total, ["Note", "Noten"])} · ${formatPercent(percent)}</span></div>` +
+    `<ul class="gc-chips">${chips}</ul>`
+  );
+}
+
+/**
+ * Marks `value` (or nothing, for null) as selected in a rendered chart. Done in
+ * place, so focus stays and the fade can transition.
+ */
+export function showSelection(svg, value) {
+  svg.toggleAttribute("data-selected", value !== null);
+  let selected = null;
+  for (const item of svg.querySelectorAll(".gc-item")) {
+    const pressed = value !== null && Number(item.dataset.value) === value;
+    item.setAttribute("aria-pressed", String(pressed));
+    const segment = item.querySelector("[data-shift]");
+    if (segment) {
+      if (pressed) segment.setAttribute("transform", `translate(${segment.dataset.shift})`);
+      else segment.removeAttribute("transform");
+    }
+    if (pressed) selected = item;
+  }
+
+  const count = svg.querySelector(".gc-donut__count");
+  if (!count) return;
+  const unit = svg.querySelector(".gc-donut__unit");
+  // The total is kept on the svg, to restore the centre on deselect.
+  const total = Number(svg.dataset.count);
+  const bucketValue = selected?.querySelector(".gc-label__value").textContent;
+  count.textContent = selected ? selected.querySelector(".gc-label__n").textContent.slice(0, -1) : total;
+  if (!selected) unit.textContent = notenWord(total);
+  else unit.textContent = `× ${svg.dataset.unit === "points" ? bucketValue : `Note ${bucketValue}`}`;
 }
 
 /** The same numbers as a table; the accessible alternative to both charts. */

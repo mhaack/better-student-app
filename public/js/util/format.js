@@ -134,3 +134,8 @@ export function formatOverallAverage(value, scale) {
 export function plural(count, [one, many]) {
   return `${count} ${count === 1 ? one : many}`;
 }
+
+/** 37 → "37 %", with a no-break space. */
+export function formatPercent(percent) {
+  return `${percent}\u00a0%`;
+}

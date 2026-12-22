@@ -1,6 +1,6 @@
 import { fetchGrades, fetchFinalgrades, fetchRole } from "./repository.js";
 import { markNewGrades, overallAverage, subjectAverage } from "../domain/grades.js";
-import { gradeDistribution, gradeKind, wholeNote } from "../domain/grade-distribution.js";
+import { gradeDistribution, gradeKind, notePoints, wholeNote } from "../domain/grade-distribution.js";
 import { toTrendPoints, MINI_TREND_WIDTH } from "../domain/trend.js";
 
 const TREND_POINTS_COUNT = 4;
@@ -83,7 +83,8 @@ function chartData(grades, courses, scale) {
     for (const g of counted) {
       entries.push({ subjectId: course.subjectId, value: toValue(g.numeric), kind: gradeKind(g.collection.type) });
     }
-    return { subjectId: course.subjectId, name: course.name, courseType: course.courseType, count: counted.length };
+    const { subjectId, name, short, courseType } = course;
+    return { subjectId, name, short, courseType, count: counted.length };
   });
   // The Fächer sheet: Oberstufe Leistungskurse first, then alphabetical.
   const lkFirst = (s) => (scale === "points_0_15" && s.courseType === "LK" ? 0 : 1);
@@ -103,6 +104,30 @@ export function chartSelection(data, { scale, unit, selected }) {
   return {
     dist: gradeDistribution(entries, { scale, unit }),
     subjectCount: new Set(entries.map((e) => e.subjectId)).size,
+  };
+}
+
+/**
+ * Which subjects make up one bar or segment, or null when there's nothing to show.
+ * @param {ReturnType<typeof gradeDistribution>} dist from chartSelection
+ * @param {number | null} value the selected Note or point value
+ * @param {Array<{ subjectId: number, name: string, short?: string }>} subjects
+ */
+export function bucketDetail(dist, value, subjects) {
+  const bucket = dist.buckets.find((b) => b.value === value);
+  if (!bucket?.total) return null;
+  const rows = subjects
+    .filter((s) => bucket.subjects.has(s.subjectId))
+    .map((s) => ({ subjectId: s.subjectId, name: s.name, short: s.short || s.name, count: bucket.subjects.get(s.subjectId) }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "de"));
+  return {
+    value,
+    unit: dist.unit,
+    total: bucket.total,
+    percent: Math.round((bucket.total / dist.count) * 100),
+    // Only Noten converted from points stand for a range.
+    points: dist.converted ? notePoints(value) : null,
+    subjects: rows,
   };
 }
 
