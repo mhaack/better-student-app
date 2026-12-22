@@ -27,7 +27,10 @@ Not affiliated with beste.schule.
   chart plotted against the full scale (so the axis tells the truth), and an
   expandable "So wird gerechnet".
 - **Stundenplan** — Mo–Fr as a grid, with changes marked in place. Shows the
-  current week, and rolls to the next one once the weekend starts.
+  current week, and rolls to the next one once the weekend starts. Days off are
+  peach columns.
+- **Ferien** — during the holidays Heute shows a countdown to the first school
+  day instead of lessons; a single day off gets its own card.
 - **Mehr** — profile, student switcher (for guardian accounts with several
   children), logout.
 

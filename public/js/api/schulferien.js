@@ -1,14 +1,14 @@
 // The one place that talks to schulferien-api.de: official Ferien names and
-// ranges, which beste.schule lacks. v2/next is the only endpoint that covers
-// a school year in one request. It's a community project, so nothing here
+// ranges, which beste.schule lacks. It asks per calendar year: v2/next leaves
+// out the Ferien that are running. It's a community project, so nothing here
 // throws: every failure resolves to [] and the caller uses its heuristic.
 
 import { cached } from "../data/cache.js";
+import { isoDate } from "../data/repository.js";
 
 const BASE_URL = "https://schulferien-api.de/api/v2";
-const LOOKAHEAD_DAYS = 365;
 const REQUEST_TIMEOUT_MS = 8_000;
-// The calendar hardly changes; a day's drift of "next 365" doesn't matter.
+// The calendar hardly changes.
 const STALE_MS = 12 * 60 * 60_000;
 
 /** beste.schule's /api/school returns the full German name; this API takes codes. */
@@ -43,9 +43,10 @@ function toIsoDate(value) {
   return String(value ?? "").slice(0, 10);
 }
 
-/** `next` can reach into the following school year; cut after Sommerferien. */
+/** Cut after the coming Sommerferien: the rest is the following school year. */
 function untilSummerInclusive(entries) {
-  const index = entries.findIndex((entry) => entry.name === "Sommerferien");
+  const today = isoDate(new Date());
+  const index = entries.findIndex((entry) => entry.name === "Sommerferien" && entry.to >= today);
   return index === -1 ? entries : entries.slice(0, index + 1);
 }
 
@@ -57,8 +58,26 @@ function normalize(raw) {
   };
 }
 
+async function fetchYear(code, year) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${BASE_URL}/${year}?states=${encodeURIComponent(code)}`, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`schulferien-api.de: HTTP ${res.status}`);
+    const body = await res.json();
+    const rows = Array.isArray(body) ? body : (body?.holidays ?? body?.data);
+    if (!Array.isArray(rows)) throw new Error("schulferien-api.de: unexpected body");
+    return rows;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /**
- * Official school holidays for the year ahead.
+ * Official school holidays of the current school year, running ones included.
  * @param {string} stateName e.g. "Sachsen", straight from /api/school
  * @returns {Promise<{name: string, from: string, to: string}[]>} [] on any failure
  */
@@ -71,26 +90,21 @@ export async function fetchSchulferien(stateName) {
     return await cached(
       `schulferien:${code}`,
       async () => {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-        try {
-          const res = await fetch(
-            `${BASE_URL}/next/${LOOKAHEAD_DAYS}?states=${encodeURIComponent(code)}`,
-            { headers: { Accept: "application/json" }, signal: controller.signal }
-          );
-          if (!res.ok) throw new Error(`schulferien-api.de: HTTP ${res.status}`);
-          const body = await res.json();
-          const rows = Array.isArray(body) ? body : (body?.holidays ?? body?.data);
-          if (!Array.isArray(rows)) throw new Error("schulferien-api.de: unexpected body");
+        // The two calendar years the current school year touches.
+        const now = new Date();
+        const first = now.getMonth() < 6 ? now.getFullYear() - 1 : now.getFullYear();
+        const results = await Promise.allSettled([first, first + 1].map((year) => fetchYear(code, year)));
+        // One missing year costs its names, not the other's.
+        const loaded = results.filter((r) => r.status === "fulfilled");
+        if (!loaded.length) throw results[0].reason;
 
-          const entries = rows
-            .map(normalize)
-            .filter((entry) => entry.name && entry.from && entry.to)
-            .sort((a, b) => a.from.localeCompare(b.from));
-          return untilSummerInclusive(entries);
-        } finally {
-          clearTimeout(timeout);
-        }
+        const entries = loaded
+          .flatMap((r) => r.value)
+          .map(normalize)
+          .filter((entry) => entry.name && entry.from && entry.to)
+          .sort((a, b) => a.from.localeCompare(b.from));
+        const unique = [...new Map(entries.map((e) => [`${e.name}|${e.from}`, e])).values()];
+        return untilSummerInclusive(unique);
       },
       { staleMs: STALE_MS }
     );

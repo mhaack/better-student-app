@@ -368,3 +368,10 @@ Two notes on the client registration UI:
 - Token lifetime and rate limits.
 - Whether other schools populate `calculation_rule` on finalgrades (the
   formula evaluator in `js/domain/grades.js` handles it if they do).
+
+## schulferien-api.de
+
+- **`/api/v2/next/{days}` leaves out Ferien that are already running** (checked
+  2026-12-22: states in their Christmas break had no entry for it; `current`
+  did). Ask per calendar year (`/api/v2/{year}?states=SN`) instead, or names and
+  ranges vanish exactly during the holidays.
