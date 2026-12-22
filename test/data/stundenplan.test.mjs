@@ -1,23 +1,32 @@
-// Which five days the Stundenplan shows.
+// The Stundenplan's week, with `fetch` stubbed.
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import { gridDates } from "../../public/js/data/stundenplan.js";
-import { isoDate } from "../../public/js/data/repository.js";
+import { afterEach, describe, mock, test } from "node:test";
+import { getStundenplanData } from "../../public/js/data/stundenplan.js";
 
-const tuesday = new Date(2025, 11, 23);
-const iso = (dates) => dates.map(isoDate);
+afterEach(() => {
+  mock.timers.reset();
+  mock.restoreAll();
+});
 
-describe("gridDates", () => {
-  test("shows the calendar week outside the Ferien", () => {
-    assert.deepEqual(iso(gridDates(tuesday, 0, false)), [
+function stubApi(noSchoolDates) {
+  mock.method(globalThis, "fetch", async (url) => {
+    const data = String(url).includes("time-tables") ? { no_school_dates: noSchoolDates, lessons: [] } : [];
+    const body = String(url).includes("schulferien") ? [] : { data };
+    return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) };
+  });
+}
+
+describe("getStundenplanData", () => {
+  test("keeps Monday to Friday during the Ferien", async () => {
+    mock.timers.enable({ apis: ["Date"], now: new Date(2025, 11, 23, 10) });
+    stubApi([
+      "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26",
+      "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-01", "2026-01-02",
+    ]);
+    const { days, holiday } = await getStundenplanData();
+    assert.deepEqual(days.map((d) => d.iso), [
       "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26",
     ]);
-  });
-
-  test("shows the next five weekdays from today during the Ferien", () => {
-    assert.deepEqual(iso(gridDates(tuesday, 0, true)), [
-      "2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-29",
-    ]);
-    assert.equal(isoDate(gridDates(tuesday, 1, true)[0]), "2025-12-30");
+    assert.equal(holiday.firstSchoolDay, "2026-01-05");
   });
 });

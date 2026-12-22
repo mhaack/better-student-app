@@ -31,22 +31,6 @@ export function resolveWeekStart(today) {
   return weekday >= 6 ? addDays(monday, 7) : monday;
 }
 
-/**
- * The five days of the grid: the calendar week, or during the holidays the
- * next five weekdays from today.
- */
-export function gridDates(today, weekOffset, duringHolidays) {
-  if (!duringHolidays) {
-    const monday = addDays(resolveWeekStart(today), weekOffset * 7);
-    return Array.from({ length: 5 }, (_, i) => addDays(monday, i));
-  }
-  const dates = [];
-  for (let day = addDays(today, weekOffset * 7); dates.length < 5; day = addDays(day, 1)) {
-    if (apiWeekday(day) <= 5) dates.push(day);
-  }
-  return dates;
-}
-
 /** Tests and homework of the week. A failed journal call costs the markers, never the grid. */
 async function fetchWeekNotes(studentId, fromIso, toIso) {
   if (!studentId) return { exams: [], homework: [] };
@@ -67,13 +51,14 @@ async function fetchWeekNotes(studentId, fromIso, toIso) {
  */
 export async function getStundenplanData(weekOffset = 0, studentId = null) {
   const today = new Date();
+  const weekStart = addDays(resolveWeekStart(today), weekOffset * 7);
+  const dates = Array.from({ length: 5 }, (_, i) => addDays(weekStart, i));
+
   const todayIso = isoDate(today);
   const calendar = await getSchoolCalendar();
   const holiday = holidayAround(calendar, todayIso);
   // The weekend before the Ferien is not yet "during" them.
   const during = holiday && todayIso >= holiday.from ? holiday : null;
-  const dates = gridDates(today, weekOffset, Boolean(during));
-  const weekStart = mondayOf(dates[0]);
 
   const fromIso = isoDate(dates[0]);
   const toIso = isoDate(dates[4]);
