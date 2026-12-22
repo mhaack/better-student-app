@@ -2,9 +2,12 @@ import { fetchDayPlans, fetchCurrentTimetable, fetchJournalNotes, isoDate } from
 import { apiWeekday, lessonsForDate } from "./timetable.js";
 import { examsFromNotes, homeworkFromNotes, attachExams, attachHomework, withBellTimes } from "./termine.js";
 import { getPlannedKlausuren, withPlannedKlausuren } from "./klausuren.js";
-import { calendarDaysBetween, countdownLabel, formatDayMonth } from "../util/format.js";
+import { calendarDaysBetween, countdownLabel, formatDayMonth, formatWeekday } from "../util/format.js";
+import { getSchoolCalendar } from "./ferien.js";
+import { freeDayName, holidayAround } from "../domain/holidays.js";
 
-const WEEKDAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr"];
+// Grid rows of an all-free week if the timetable has no lessons to go by.
+const DEFAULT_PERIODS = 7;
 
 /** Midnight on the Monday of `date`'s week. */
 function mondayOf(date) {
@@ -28,6 +31,22 @@ export function resolveWeekStart(today) {
   return weekday >= 6 ? addDays(monday, 7) : monday;
 }
 
+/**
+ * The five days of the grid: the calendar week, or during the holidays the
+ * next five weekdays from today.
+ */
+export function gridDates(today, weekOffset, duringHolidays) {
+  if (!duringHolidays) {
+    const monday = addDays(resolveWeekStart(today), weekOffset * 7);
+    return Array.from({ length: 5 }, (_, i) => addDays(monday, i));
+  }
+  const dates = [];
+  for (let day = addDays(today, weekOffset * 7); dates.length < 5; day = addDays(day, 1)) {
+    if (apiWeekday(day) <= 5) dates.push(day);
+  }
+  return dates;
+}
+
 /** Tests and homework of the week. A failed journal call costs the markers, never the grid. */
 async function fetchWeekNotes(studentId, fromIso, toIso) {
   if (!studentId) return { exams: [], homework: [] };
@@ -43,16 +62,21 @@ async function fetchWeekNotes(studentId, fromIso, toIso) {
 
 /**
  * The Mo-Fr grid: a row per period used on any day, cells are lessons or
- * empty. One plan call per week. The caller clamps `weekOffset`.
+ * empty. A free day has `free` (its name) and no lessons. One plan call per
+ * week. The caller clamps `weekOffset`.
  */
 export async function getStundenplanData(weekOffset = 0, studentId = null) {
   const today = new Date();
-  const weekStart = addDays(resolveWeekStart(today), weekOffset * 7);
-  const dates = Array.from({ length: 5 }, (_, i) => addDays(weekStart, i));
+  const todayIso = isoDate(today);
+  const calendar = await getSchoolCalendar();
+  const holiday = holidayAround(calendar, todayIso);
+  // The weekend before the Ferien is not yet "during" them.
+  const during = holiday && todayIso >= holiday.from ? holiday : null;
+  const dates = gridDates(today, weekOffset, Boolean(during));
+  const weekStart = mondayOf(dates[0]);
 
   const fromIso = isoDate(dates[0]);
   const toIso = isoDate(dates[4]);
-  const todayIso = isoDate(today);
 
   const [dayPlans, timetable, { exams, homework }] = await Promise.all([
     fetchDayPlans(fromIso, toIso),
@@ -62,24 +86,33 @@ export async function getStundenplanData(weekOffset = 0, studentId = null) {
 
   const days = attachHomework(
     attachExams(
-      dates.map((date, index) => ({
-        date,
-        iso: isoDate(date),
-        label: WEEKDAY_LABELS[index],
-        dateLabel: formatDayMonth(isoDate(date)),
-        isToday: isoDate(date) === todayIso,
-        isSchoolDay: !(timetable.noSchoolDates ?? []).includes(isoDate(date)),
-        countdown: countdownLabel(calendarDaysBetween(todayIso, isoDate(date))),
-        lessons: withBellTimes(lessonsForDate(date, dayPlans, timetable), timetable),
-      })),
-      exams,
+      dates.map((date) => {
+        const iso = isoDate(date);
+        const free = freeDayName(calendar, iso);
+        return {
+          date,
+          iso,
+          label: formatWeekday(iso),
+          dateLabel: formatDayMonth(iso),
+          isToday: iso === todayIso,
+          isSchoolDay: !free,
+          free,
+          countdown: countdownLabel(calendarDaysBetween(todayIso, iso)),
+          lessons: free ? [] : withBellTimes(lessonsForDate(date, dayPlans, timetable), timetable),
+        };
+      }),
+      exams.filter((e) => !freeDayName(calendar, e.date)),
       timetable,
       todayIso
     ),
-    homework
+    homework.filter((h) => !freeDayName(calendar, h.date))
   );
 
-  const maxPeriod = Math.max(1, ...days.flatMap((d) => d.lessons.map((l) => l.period)));
+  // A free column spans a whole school day, however short the others are.
+  const periodsOf = (lessons) => lessons.map((l) => l.period);
+  const usual = days.some((d) => d.free) ? periodsOf(timetable.lessons ?? []) : [];
+  const shown = [...days.flatMap((d) => periodsOf(d.lessons)), ...usual];
+  const maxPeriod = shown.length ? Math.max(...shown) : days.some((d) => d.free) ? DEFAULT_PERIODS : 1;
   const grid = Array.from({ length: maxPeriod }, (_, i) => {
     const period = i + 1;
     return {
@@ -102,5 +135,9 @@ export async function getStundenplanData(weekOffset = 0, studentId = null) {
     testCount,
     homeworkCount,
     weeksFromNow,
+    holiday: during && {
+      daysLeft: calendarDaysBetween(todayIso, during.firstSchoolDay),
+      firstSchoolDay: during.firstSchoolDay,
+    },
   };
 }

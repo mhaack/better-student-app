@@ -757,6 +757,57 @@ button {
   min-width: 0;
 }
 
+.sp-grid-body {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: 16px repeat(5, 1fr);
+  grid-template-rows: repeat(var(--sp-rows), auto);
+  gap: 4px;
+}
+
+.sp-grid-body--free {
+  grid-template-rows: repeat(var(--sp-rows), minmax(58px, auto));
+}
+
+.sp-free {
+  grid-row: 1 / -1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0 12px;
+  border: 1px solid var(--holiday-border);
+  border-radius: 10px;
+  background: var(--holiday-surface);
+}
+
+.sp-free-tag {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--holiday-accent);
+}
+
+.sp-free-name {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--holiday-heading);
+}
+
+/* Balances the "frei" on top, so the name sits in the middle. */
+.sp-free > :last-child {
+  height: 16px;
+}
+
+.sp-holiday-left {
+  font-weight: 600;
+  color: var(--holiday-accent);
+}
+
 .sp-day-head {
   text-align: center;
   display: flex;
@@ -3126,4 +3177,117 @@ button {
   flex: none;
   min-height: 50px;
   border-radius: 14px;
+}
+
+.holiday-card {
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--holiday-border);
+  border-radius: 18px;
+  background: var(--holiday-surface);
+  color: var(--holiday-text);
+}
+
+.holiday-card__art {
+  display: block;
+  width: 100%;
+  height: 112px;
+}
+
+.holiday-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.holiday-card__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.holiday-card__name {
+  color: var(--holiday-accent);
+}
+
+.holiday-card__title {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1.05;
+  color: var(--holiday-heading);
+}
+
+.holiday-card__text {
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.holiday-card__count {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.holiday-card__days {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--holiday-heading);
+}
+
+.holiday-card__number {
+  font-family: var(--font-serif);
+  font-size: 64px;
+  font-weight: 400;
+  line-height: .85;
+}
+
+.holiday-card__bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--holiday-track);
+}
+
+.holiday-card__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--holiday-accent);
+}
+
+.holiday-card__range {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.holiday-card__back {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--holiday-border);
+  font-size: 14px;
+}
+
+.holiday-card__date {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--holiday-heading);
+}
+
+.holiday-card__lesson {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--holiday-text);
 }

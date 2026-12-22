@@ -15,6 +15,7 @@ import { openExamSheet } from "../components/exam-sheet.js";
 import { openLessonSheet, lessonStatusLabel } from "../components/lesson-sheet.js";
 import { categoryMarker, lessonMarkers } from "../components/marker.js";
 import { progressBar, everyMinute } from "../components/jetzt.js";
+import { holidayCard, dayOffCard } from "../components/holiday-card.js";
 import { jetztState } from "../domain/jetzt.js";
 
 const STATUS_PILL = {
@@ -150,9 +151,12 @@ function gradesCard(latest) {
     </div>`;
 }
 
-/** The next Klassenbuch entries; the rest are a tap away in Termine. */
-function termineSection(notes) {
-  if (notes.length === 0) return "";
+/**
+ * The next Klassenbuch entries; the rest are a tap away in Termine. Without
+ * entries the section is dropped, unless `emptyText` says why there are none.
+ */
+function termineSection(notes, title = "Termine", emptyText = "") {
+  if (notes.length === 0 && !emptyText) return "";
   const rows = notes
     .map(
       (n, index) => `
@@ -168,11 +172,36 @@ function termineSection(notes) {
   return `
     <div class="section section--tight">
       <div class="heute-section-head">
-        <span class="eyebrow">Termine</span>
+        <span class="eyebrow">${title}</span>
         <a class="heute-link" href="#/termine">Alle Termine ›</a>
       </div>
-      <div>${rows}</div>
+      <div>${rows || `<div class="text-note text-note--long">${emptyText}</div>`}</div>
     </div>`;
+}
+
+function holidayBody(data) {
+  const empty = data.holiday.isSummer
+    ? "Für das neue Schuljahr sind noch keine Termine eingetragen."
+    : "Nach den Ferien sind noch keine Termine eingetragen.";
+  return `
+    ${holidayCard(data.holiday)}
+    ${gradesCard(data.latestGrades)}
+    ${termineSection(data.termine, "Nach den Ferien", empty)}`;
+}
+
+function dayOffBody(data) {
+  return `
+    ${dayOffCard(data.dayOff)}
+    ${gradesCard(data.latestGrades)}
+    ${termineSection(data.termine, "Danach")}`;
+}
+
+function schoolDayBody(data, state) {
+  return `
+    ${testCard(data.test)}
+    ${planSection(data.day, data.changeCount, state)}
+    ${gradesCard(data.latestGrades)}
+    ${termineSection(data.termine)}`;
 }
 
 /** New announcements, last and loaded separately so a failure only drops them. */
@@ -233,7 +262,8 @@ export async function renderHeute(container) {
     const { scale } = await ensureContext();
     const data = await getHeuteData(studentId, scale);
 
-    const klasse = student?.className ?? "";
+    // The class changes with the new school year, so summer leaves it out.
+    const klasse = data.holiday?.isSummer ? "" : (student?.className ?? "");
     // After the cutoff this shows the next school day; say which.
     container.querySelector("#heute-title").textContent = data.title;
     container.querySelector("#heute-subtitle").textContent = `${data.dateLabel}${klasse ? ` · ${klasse}` : ""}`;
@@ -241,10 +271,7 @@ export async function renderHeute(container) {
     const jetzt = () => (data.isToday ? jetztState(new Date(), data.day.lessons) : JETZT_OFF);
     const body = container.querySelector("#heute-body");
     body.innerHTML = `
-      ${testCard(data.test)}
-      ${planSection(data.day, data.changeCount, jetzt())}
-      ${gradesCard(data.latestGrades)}
-      ${termineSection(data.termine)}
+      ${data.holiday ? holidayBody(data) : data.dayOff ? dayOffBody(data) : schoolDayBody(data, jetzt())}
       <div id="heute-mitteilungen" hidden></div>
     `;
     if (data.isToday && data.day.lessons.length) {

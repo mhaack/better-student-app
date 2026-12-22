@@ -1,7 +1,7 @@
 // The schulferien-api.de client, with `fetch` stubbed. Every failure must
 // resolve to [], never reject.
 import assert from "node:assert/strict";
-import { afterEach, describe, mock, test } from "node:test";
+import { afterEach, beforeEach, describe, mock, test } from "node:test";
 
 // The module caches per state, so each case uses a different one.
 const { fetchSchulferien, stateCodeFor } = await import("../../public/js/api/schulferien.js");
@@ -9,7 +9,12 @@ const { fetchSchulferien, stateCodeFor } = await import("../../public/js/api/sch
 function stubFetch(impl) {
   mock.method(globalThis, "fetch", impl);
 }
-afterEach(() => mock.restoreAll());
+// The requested years and the Sommerferien cut depend on today.
+beforeEach(() => mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 22) }));
+afterEach(() => {
+  mock.timers.reset();
+  mock.restoreAll();
+});
 function jsonOk(body) {
   return async () => ({ ok: true, status: 200, json: async () => body });
 }
@@ -153,5 +158,26 @@ describe("fetchSchulferien", () => {
     stubFetch(jsonOk([entry("Herbstferien", "2026-10-12", "2026-10-24")]));
     const rows = await fetchSchulferien("Schleswig-Holstein");
     assert.deepEqual(rows.map((r) => r.name), ["Herbstferien"]);
+  });
+
+  test("includes running Ferien, which the API's 'next' list leaves out", async () => {
+    const byYear = {
+      2026: [entry("Weihnachtsferien", "2026-12-21", "2027-01-02")],
+      2027: [entry("Winterferien", "2027-02-01", "2027-02-06")],
+    };
+    stubFetch(async (url) => jsonOk(byYear[new URL(url).pathname.split("/").at(-1)] ?? [])());
+    const rows = await fetchSchulferien("Sachsen");
+    assert.deepEqual(rows.map((r) => r.name), ["Weihnachtsferien", "Winterferien"]);
+  });
+
+  test("a past summer break does not cut off the coming Ferien", async () => {
+    stubFetch(
+      jsonOk([
+        entry("Sommerferien", "2026-07-04", "2026-08-14"),
+        entry("Herbstferien", "2026-10-12", "2026-10-24"),
+      ])
+    );
+    const rows = await fetchSchulferien("Baden-Württemberg");
+    assert.deepEqual(rows.map((r) => r.name), ["Sommerferien", "Herbstferien"]);
   });
 });

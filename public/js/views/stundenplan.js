@@ -1,7 +1,7 @@
 import { getSelectedStudentId, getStudents } from "../state/auth-store.js";
 import { getStundenplanData } from "../data/stundenplan.js";
 import { escapeHtml } from "../util/dom.js";
-import { formatWeekday } from "../util/format.js";
+import { formatWeekday, formatWeekdayDate, plural } from "../util/format.js";
 import { renderSkeleton, renderErrorState, bindErrorState } from "../components/states.js";
 import { closeDetailSheet, bindActivate } from "../components/detail-sheet.js";
 import { openExamSheet } from "../components/exam-sheet.js";
@@ -76,7 +76,7 @@ function cellContent(lesson, day, dayIndex) {
 function headerRow(days) {
   const cells = days
     .map((d, i) => {
-      const today = d.isToday && d.isSchoolDay;
+      const today = d.isToday;
       const content = `
         <div class="sp-day-label${today ? " sp-day-label--today" : ""}">${escapeHtml(d.label)}</div>
         <div class="sp-day-date${today ? " sp-day-date--today" : ""}">${today ? "heute" : escapeHtml(d.dateLabel)}</div>`;
@@ -91,11 +91,41 @@ function headerRow(days) {
   return `<div class="sp-grid-row"><span></span>${cells}</div>`;
 }
 
-function gridRow(row, days) {
-  const cells = row.cells
-    .map((lesson, dayIndex) => `<div class="sp-grid-cell">${cellContent(lesson, days[dayIndex], dayIndex)}</div>`)
+/** One column over all rows for a day off; not tappable. */
+function freeColumn(day) {
+  return `
+    <div class="sp-free" role="img" aria-label="${escapeHtml(`${day.label} ${day.dateLabel} ${day.free}, kein Unterricht`)}">
+      <span class="sp-free-tag">frei</span>
+      <span class="sp-free-name">${escapeHtml(day.free)}</span>
+      <span></span>
+    </div>`;
+}
+
+/** Filled column by column, so a free day can be one element. */
+function gridBody({ days, grid }) {
+  const allFree = days.every((d) => d.free);
+  const numbers = grid
+    .map((row) => `<div class="sp-period${allFree ? " is-invisible" : ""}" data-row-period="${row.period}">${row.period}</div>`)
     .join("");
-  return `<div class="sp-grid-row"><div class="sp-period" data-row-period="${row.period}">${row.period}</div>${cells}</div>`;
+  const columns = days
+    .map((day, dayIndex) =>
+      day.free
+        ? freeColumn(day)
+        : grid.map((row) => `<div class="sp-grid-cell">${cellContent(row.cells[dayIndex], day, dayIndex)}</div>`).join("")
+    )
+    .join("");
+  const free = days.some((d) => d.free) ? " sp-grid-body--free" : "";
+  return `<div class="sp-grid-body${free}" style="--sp-rows:${grid.length}">${numbers}${columns}</div>`;
+}
+
+/** The line below the grid during the Ferien. */
+function holidayLegend({ daysLeft, firstSchoolDay }) {
+  return `
+    <div class="sp-legend">
+      <span class="sp-holiday-left">Noch ${plural(daysLeft, ["Ferientag", "Ferientage"])}</span>
+      <span aria-hidden="true">·</span>
+      <span>Schule geht weiter am ${escapeHtml(formatWeekdayDate(firstSchoolDay))}</span>
+    </div>`;
 }
 
 /**
@@ -259,10 +289,14 @@ async function loadAndRender(container, studentId, student, weekOffset, loadStat
     body.innerHTML = `
       <div class="sp-grid">
         ${headerRow(data.days)}
-        ${data.grid.map((row) => gridRow(row, data.days)).join("")}
+        ${gridBody(data)}
       </div>
-      <div class="sp-legend">${changesLine}</div>
-      <div class="sp-legend-hint">Stunde antippen für Details</div>
+      ${
+        data.holiday
+          ? holidayLegend(data.holiday)
+          : `<div class="sp-legend">${changesLine}</div>
+             <div class="sp-legend-hint">Stunde antippen für Details</div>`
+      }
     `;
     markJetzt(body, data.days);
     return data.days;

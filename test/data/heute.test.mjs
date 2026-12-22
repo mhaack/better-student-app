@@ -2,7 +2,7 @@
 // has them), the test card and the next Termine. Names like the real ones.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { latestGrades, nextTermine, upcomingTest } from "../../public/js/data/heute.js";
+import { firstLesson, latestGrades, nextTermine, upcomingTest } from "../../public/js/data/heute.js";
 
 const NOW = new Date(2026, 10, 8, 9, 0); // Sunday 2026-11-08, local time
 
@@ -185,5 +185,22 @@ describe("upcomingTest", () => {
   test("places it by period, time and room", () => {
     const result = upcomingTest([exam("2026-11-09")], "2026-11-09", "2026-11-09");
     assert.equal(result.where, "5.–6. Std · 11:40–13:10 · 108");
+  });
+});
+
+describe("firstLesson", () => {
+  const timetable = {
+    validFrom: "2025-08-11",
+    validTo: "2026-07-03",
+    weeks: [],
+    lessons: [{ weekday: 3, period: 1, subject: "Deutsch", from: "07:45", to: "08:30" }],
+  };
+
+  test("takes it from a timetable that covers the day", () => {
+    assert.equal(firstLesson("2026-01-07", [], timetable).subject, "Deutsch");
+  });
+
+  test("is null when the timetable belongs to the year before", () => {
+    assert.equal(firstLesson("2026-09-02", [], timetable), null);
   });
 });

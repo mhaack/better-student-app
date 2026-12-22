@@ -5,7 +5,23 @@
 
 import { fetchCurrentTimetable, fetchSchool, isoDate } from "./repository.js";
 import { fetchSchulferien } from "../api/schulferien.js";
-import { holidayBlocks, nameBlocks, nextHoliday } from "../domain/holidays.js";
+import { holidayBlocks, nameBlocks, nextHoliday, schoolCalendar } from "../domain/holidays.js";
+
+/** The official Ferien of the school's state; [] leaves the naming to the heuristic. */
+async function fetchOfficialFerien() {
+  const school = await fetchSchool().catch(() => null);
+  return fetchSchulferien(school?.state);
+}
+
+/** The free days of Heute and Stundenplan, from the same sources as this page. */
+export async function getSchoolCalendar() {
+  // Without a timetable (summer) the official Ferien still count.
+  const [timetable, official] = await Promise.all([
+    fetchCurrentTimetable().catch(() => null),
+    fetchOfficialFerien(),
+  ]);
+  return schoolCalendar(timetable?.noSchoolDates, official);
+}
 
 /**
  * @param {{ year?: { from?: string, to?: string, name?: string } }} [context]
@@ -13,13 +29,7 @@ import { holidayBlocks, nameBlocks, nextHoliday } from "../domain/holidays.js";
  *   drop the tail of the previous summer break.
  */
 export async function getFerienData(context = {}) {
-  const [timetable, school] = await Promise.all([
-    fetchCurrentTimetable(),
-    fetchSchool().catch(() => null),
-  ]);
-
-  // No state, no official calendar; the heuristic takes over.
-  const official = await fetchSchulferien(school?.state);
+  const [timetable, official] = await Promise.all([fetchCurrentTimetable(), fetchOfficialFerien()]);
 
   // The year's `from` is two weeks before school starts and would include
   // the end of last summer's break; the first interval is the real start.

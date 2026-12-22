@@ -80,6 +80,12 @@ export function formatDayMonth(iso) {
   return date ? `${date.getDate()}.${date.getMonth() + 1}.` : "";
 }
 
+/** "Mo 22.12." */
+export function formatWeekdayShortDate(iso) {
+  const date = localDate(iso);
+  return date ? `${formatWeekday(iso)} ${SHORT_DATE_FORMAT.format(date)}` : "";
+}
+
 /** "09:45" → "9:45", like a printed bell schedule. */
 export function formatClock(hm) {
   return hm ? String(hm).replace(/^0(?=\d:)/, "") : "";
