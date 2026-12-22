@@ -9,6 +9,14 @@
   --a-d-accent: #FFB098; --a-d-sticker: #C4492E; --a-d-tint: #33231C; --a-d-line: #5A3A2C; --a-d-faded: #9A6A5B;
   --a-d-series-ka: #D4573B; --a-d-series-sl: #F2A47E;
   --a-d-seq-1: #FF8A63; --a-d-seq-2: #E8653F; --a-d-seq-3: #C94F31; --a-d-seq-4: #A43F27; --a-d-seq-5: #803220; --a-d-seq-6: #5E271A;
+  --a-h-surface: #FCEADB; --a-h-border: #F9CBA7; --a-h-accent: #7A3E14; --a-h-text: #6B3410;
+  --a-h-heading: #3D1E0C; --a-h-track: #F9CBA7; --a-h-sun: #F2A873; --a-h-hill-back: #F8D3B4;
+  --a-h-snow: #FFF8F1; --a-h-ground: #EDB58C; --a-h-shape-dark: #7A3E14; --a-h-shape-mid: #A8602E;
+  --a-h-flake: #FFFFFF;
+  --a-d-h-surface: #2F2116; --a-d-h-border: #5C3D24; --a-d-h-accent: #F9CBA7; --a-d-h-text: #E3B48F;
+  --a-d-h-heading: #FCEADB; --a-d-h-track: #5C3D24; --a-d-h-sun: #F9CBA7; --a-d-h-hill-back: #48301E;
+  --a-d-h-snow: #6A4830; --a-d-h-ground: #583B26; --a-d-h-shape-dark: #1C130C; --a-d-h-shape-mid: #9A6239;
+  --a-d-h-flake: #F9CBA7;
 }
 
 [data-accent="pflaume"] {
@@ -16,6 +24,14 @@
   --a-sl: #C08ACD;
   --a-seq-1: #43204F; --a-seq-2: #654670; --a-seq-3: #876B90; --a-seq-4: #AA91B1; --a-seq-5: #CCB6D1; --a-seq-6: #EEDCF2;
   --a-d-accent: #D9AEE3; --a-d-sticker: #8E4FA0; --a-d-tint: #2A1F2E; --a-d-line: #4D3755; --a-d-faded: #826986;
+  --a-h-surface: #F5E9F9; --a-h-border: #E7C9F1; --a-h-accent: #654070; --a-h-text: #573662;
+  --a-h-heading: #321F37; --a-h-track: #E7C9F1; --a-h-sun: #D6A7E5; --a-h-hill-back: #EAD1F2;
+  --a-h-snow: #FCF7FE; --a-h-ground: #D7B3E3; --a-h-shape-dark: #654070; --a-h-shape-mid: #8E619C;
+  --a-h-flake: #FFFFFF;
+  --a-d-h-surface: #2A202D; --a-d-h-border: #513C57; --a-d-h-accent: #E7C9F1; --a-d-h-text: #D1B2DB;
+  --a-d-h-heading: #F5E9F9; --a-d-h-track: #513C57; --a-d-h-sun: #E7C9F1; --a-d-h-hill-back: #3F2F44;
+  --a-d-h-snow: #5D4864; --a-d-h-ground: #4D3A53; --a-d-h-shape-dark: #19131A; --a-d-h-shape-mid: #856291;
+  --a-d-h-flake: #E7C9F1;
 }
 
 [data-accent="gruen"] {
@@ -23,6 +39,14 @@
   --a-sl: #5FA85B;
   --a-seq-1: #1A4320; --a-seq-2: #406544; --a-seq-3: #668768; --a-seq-4: #8DAA8D; --a-seq-5: #B3CCB1; --a-seq-6: #D9EED5;
   --a-d-accent: #9AD392; --a-d-sticker: #3A8243; --a-d-tint: #1A251A; --a-d-line: #2F4A30; --a-d-faded: #5F7E58;
+  --a-h-surface: #E3F3E3; --a-h-border: #BAE2BC; --a-h-accent: #295E2F; --a-h-text: #215127;
+  --a-h-heading: #142E17; --a-h-track: #BAE2BC; --a-h-sun: #8ECE92; --a-h-hill-back: #C4E5C6;
+  --a-h-snow: #F5FCF5; --a-h-ground: #A1D1A4; --a-h-shape-dark: #295E2F; --a-h-shape-mid: #47864D;
+  --a-h-flake: #FFFFFF;
+  --a-d-h-surface: #1C281C; --a-d-h-border: #314D33; --a-d-h-accent: #BAE2BC; --a-d-h-text: #A2CCA4;
+  --a-d-h-heading: #E3F3E3; --a-d-h-track: #314D33; --a-d-h-sun: #BAE2BC; --a-d-h-hill-back: #273C29;
+  --a-d-h-snow: #3C593E; --a-d-h-ground: #314A32; --a-d-h-shape-dark: #101810; --a-d-h-shape-mid: #4E7F52;
+  --a-d-h-flake: #BAE2BC;
 }
 
 [data-accent="petrol"] {
@@ -30,6 +54,14 @@
   --a-sl: #5FB0CF;
   --a-seq-1: #0A4660; --a-seq-2: #32677D; --a-seq-3: #5A889B; --a-seq-4: #82A9B8; --a-seq-5: #AACAD6; --a-seq-6: #D2EBF3;
   --a-d-accent: #8CCBE3; --a-d-sticker: #167BA2; --a-d-tint: #162428; --a-d-line: #2A4A56; --a-d-faded: #577A86;
+  --a-h-surface: #DEF1FB; --a-h-border: #AEDDF6; --a-h-accent: #0A5876; --a-h-text: #034C67;
+  --a-h-heading: #092B3B; --a-h-track: #AEDDF6; --a-h-sun: #78C6ED; --a-h-hill-back: #BBE2F6;
+  --a-h-snow: #F3FBFF; --a-h-ground: #92CCE9; --a-h-shape-dark: #0A5876; --a-h-shape-mid: #2B7FA3;
+  --a-h-flake: #FFFFFF;
+  --a-d-h-surface: #18272E; --a-d-h-border: #274A5B; --a-d-h-accent: #AEDDF6; --a-d-h-text: #96C7E0;
+  --a-d-h-heading: #DEF1FB; --a-d-h-track: #274A5B; --a-d-h-sun: #AEDDF6; --a-d-h-hill-back: #203A47;
+  --a-d-h-snow: #325668; --a-d-h-ground: #284756; --a-d-h-shape-dark: #0D171B; --a-d-h-shape-mid: #3C7997;
+  --a-d-h-flake: #AEDDF6;
 }
 
 [data-accent="pink"] {
@@ -37,6 +69,14 @@
   --a-sl: #EC7FA6;
   --a-seq-1: #680C31; --a-seq-2: #883558; --a-seq-3: #A85E7E; --a-seq-4: #C988A5; --a-seq-5: #E9B1CA; --a-seq-6: #FFDDEC;
   --a-d-accent: #F48FB1; --a-d-sticker: #D02468; --a-d-tint: #361D29; --a-d-line: #602A41; --a-d-faded: #955D71;
+  --a-h-surface: #FFE7EB; --a-h-border: #FEC3CF; --a-h-accent: #803248; --a-h-text: #702A3D;
+  --a-h-heading: #401923; --a-h-track: #FEC3CF; --a-h-sun: #FD99B0; --a-h-hill-back: #FECBD5;
+  --a-h-snow: #FFF7F8; --a-h-ground: #F7A9B9; --a-h-shape-dark: #803248; --a-h-shape-mid: #B0526A;
+  --a-h-flake: #FFFFFF;
+  --a-d-h-surface: #321E22; --a-d-h-border: #613640; --a-d-h-accent: #FEC3CF; --a-d-h-text: #EDA9B7;
+  --a-d-h-heading: #FFE7EB; --a-d-h-track: #613640; --a-d-h-sun: #FEC3CF; --a-d-h-hill-back: #4C2B32;
+  --a-d-h-snow: #6F414B; --a-d-h-ground: #5D353E; --a-d-h-shape-dark: #1E1114; --a-d-h-shape-mid: #A25668;
+  --a-d-h-flake: #FEC3CF;
 }
 
 /* Only Rost has its own dark chart ramp; the others keep the light charts in dark mode, as designed. */
@@ -95,20 +135,20 @@
   --seen-bg: #ECE7DF;
   --seen-fg: #57504A;
   --info-tile-bg: #EAE4DB;
-  /* Holidays stay peach whatever the accent. */
-  --holiday-surface: #FCEADB;
-  --holiday-border: #F9CBA7;
-  --holiday-accent: #7A3E14;
-  --holiday-text: #6B3410;
-  --holiday-heading: #3D1E0C;
-  --holiday-track: #F9CBA7;
-  --holiday-sun: #F2A873;
-  --holiday-hill-back: #F8D3B4;
-  --holiday-snow: #FFF8F1;
-  --holiday-ground: #EDB58C;
-  --holiday-shape-dark: #7A3E14;
-  --holiday-shape-mid: #A8602E;
-  --holiday-flake: #FFFFFF;
+  /* Holidays follow the accent; Rost's set is peach. */
+  --holiday-surface: var(--a-h-surface);
+  --holiday-border: var(--a-h-border);
+  --holiday-accent: var(--a-h-accent);
+  --holiday-text: var(--a-h-text);
+  --holiday-heading: var(--a-h-heading);
+  --holiday-track: var(--a-h-track);
+  --holiday-sun: var(--a-h-sun);
+  --holiday-hill-back: var(--a-h-hill-back);
+  --holiday-snow: var(--a-h-snow);
+  --holiday-ground: var(--a-h-ground);
+  --holiday-shape-dark: var(--a-h-shape-dark);
+  --holiday-shape-mid: var(--a-h-shape-mid);
+  --holiday-flake: var(--a-h-flake);
   --frei-bg: #FCEADB;
   --frei-line: #F9CBA7;
   --frei-ink: #3D1E0C;
@@ -175,19 +215,19 @@
   --seen-bg: rgba(243, 240, 234, 0.1);
   --seen-fg: #B8AFA4;
   --info-tile-bg: rgba(243, 240, 234, 0.1);
-  --holiday-surface: #2F2116;
-  --holiday-border: #5C3D24;
-  --holiday-accent: #F9CBA7;
-  --holiday-text: #E3B48F;
-  --holiday-heading: #FCEADB;
-  --holiday-track: #5C3D24;
-  --holiday-sun: #F9CBA7;
-  --holiday-hill-back: #48301E;
-  --holiday-snow: #6A4830;
-  --holiday-ground: #583B26;
-  --holiday-shape-dark: #1C130C;
-  --holiday-shape-mid: #9A6239;
-  --holiday-flake: #F9CBA7;
+  --holiday-surface: var(--a-d-h-surface);
+  --holiday-border: var(--a-d-h-border);
+  --holiday-accent: var(--a-d-h-accent);
+  --holiday-text: var(--a-d-h-text);
+  --holiday-heading: var(--a-d-h-heading);
+  --holiday-track: var(--a-d-h-track);
+  --holiday-sun: var(--a-d-h-sun);
+  --holiday-hill-back: var(--a-d-h-hill-back);
+  --holiday-snow: var(--a-d-h-snow);
+  --holiday-ground: var(--a-d-h-ground);
+  --holiday-shape-dark: var(--a-d-h-shape-dark);
+  --holiday-shape-mid: var(--a-d-h-shape-mid);
+  --holiday-flake: var(--a-d-h-flake);
   --frei-bg: rgba(249, 203, 167, 0.12);
   --frei-line: rgba(249, 203, 167, 0.35);
   --frei-ink: #FCEADB;
@@ -248,19 +288,19 @@
     --seen-bg: rgba(243, 240, 234, 0.1);
     --seen-fg: #B8AFA4;
     --info-tile-bg: rgba(243, 240, 234, 0.1);
-    --holiday-surface: #2F2116;
-    --holiday-border: #5C3D24;
-    --holiday-accent: #F9CBA7;
-    --holiday-text: #E3B48F;
-    --holiday-heading: #FCEADB;
-    --holiday-track: #5C3D24;
-    --holiday-sun: #F9CBA7;
-    --holiday-hill-back: #48301E;
-    --holiday-snow: #6A4830;
-    --holiday-ground: #583B26;
-    --holiday-shape-dark: #1C130C;
-    --holiday-shape-mid: #9A6239;
-    --holiday-flake: #F9CBA7;
+    --holiday-surface: var(--a-d-h-surface);
+    --holiday-border: var(--a-d-h-border);
+    --holiday-accent: var(--a-d-h-accent);
+    --holiday-text: var(--a-d-h-text);
+    --holiday-heading: var(--a-d-h-heading);
+    --holiday-track: var(--a-d-h-track);
+    --holiday-sun: var(--a-d-h-sun);
+    --holiday-hill-back: var(--a-d-h-hill-back);
+    --holiday-snow: var(--a-d-h-snow);
+    --holiday-ground: var(--a-d-h-ground);
+    --holiday-shape-dark: var(--a-d-h-shape-dark);
+    --holiday-shape-mid: var(--a-d-h-shape-mid);
+    --holiday-flake: var(--a-d-h-flake);
     --frei-bg: rgba(249, 203, 167, 0.12);
     --frei-line: rgba(249, 203, 167, 0.35);
     --frei-ink: #FCEADB;

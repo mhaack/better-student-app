@@ -1,0 +1,50 @@
+/* Small, calm loops for the inlined holiday illustrations. Only transform and opacity are animated. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Christmas and winter: two layers of snow at different speeds */
+  .hi-snow { animation: hi-snow 14s linear infinite; }
+  .hi-snow-slow { animation-duration: 22s; }
+  .hi-drift { animation: hi-drift 5s ease-in-out infinite alternate; }
+  /* Winter: the snowman waves now and then */
+  .hi-wave-arm { transform-origin: 253px 78px; animation: hi-wave-arm 6s ease-in-out infinite; }
+  /* Autumn: kite on its string, falling leaves */
+  .hi-string { transform-origin: 168px 98px; animation: hi-string 5s ease-in-out infinite alternate; }
+  .hi-kite { transform-origin: 204px 38px; animation: hi-kite 2.3s ease-in-out infinite alternate; }
+  .hi-leaf { transform-box: fill-box; transform-origin: center; animation: hi-leaf 7s linear infinite; }
+  /* Easter: the bunny wiggles its ears, the eggs wobble */
+  .hi-ear-left { transform-origin: 93px 43px; animation: hi-ear-left 4.5s ease-in-out infinite; }
+  .hi-ear-right { transform-origin: 106px 43px; animation: hi-ear-right 4.5s ease-in-out infinite; }
+  .hi-egg { transform-box: fill-box; transform-origin: 50% 100%; animation: hi-egg 6s ease-in-out infinite; }
+  /* Pentecost: tulips in the wind */
+  .hi-tulip { animation: hi-tulip 3.2s ease-in-out infinite alternate; }
+  /* Summer: boat, waves, reflection, birds */
+  .hi-boat { transform-origin: 90px 84px; animation: hi-boat 3.6s ease-in-out infinite alternate; }
+  .hi-waves { animation: hi-waves 12s linear infinite; }
+  .hi-shine { transform-origin: 236px 84px; animation: hi-shine 2.8s ease-in-out infinite alternate; }
+  .hi-birds { animation: hi-birds 7s ease-in-out infinite alternate; }
+  /* Single day off: swinging hammock, treetops in the wind */
+  .hi-hammock { transform-origin: 171px 62px; animation: hi-hammock 2.6s ease-in-out infinite alternate; }
+  .hi-crown { transform-box: fill-box; transform-origin: 50% 100%; animation: hi-crown 4s ease-in-out infinite alternate; }
+
+  /* Start offsets, so that neighbours don't move in step */
+  .hi-d1 { animation-delay: -0.9s; }
+  .hi-d2 { animation-delay: -2.1s; }
+  .hi-d3 { animation-delay: -3.7s; }
+  .hi-d4 { animation-delay: -5.2s; }
+}
+
+@keyframes hi-snow { to { transform: translateY(112px); } }
+@keyframes hi-drift { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+@keyframes hi-wave-arm { 0%, 60%, 100% { transform: rotate(0); } 68%, 84% { transform: rotate(-24deg); } 76%, 92% { transform: rotate(8deg); } }
+@keyframes hi-string { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+@keyframes hi-kite { from { transform: rotate(-6deg); } to { transform: rotate(7deg); } }
+@keyframes hi-leaf { 0% { transform: translate(-16px, -24px) rotate(-40deg); opacity: 0; } 20%, 75% { opacity: 1; } 50% { transform: translate(5px, 0) rotate(25deg); } 100% { transform: translate(18px, 26px) rotate(80deg); opacity: 0; } }
+@keyframes hi-ear-left { 0%, 55%, 100% { transform: rotate(0); } 62%, 76% { transform: rotate(-13deg); } 69%, 83% { transform: rotate(5deg); } }
+@keyframes hi-ear-right { 0%, 60%, 100% { transform: rotate(0); } 67%, 81% { transform: rotate(13deg); } 74%, 88% { transform: rotate(-5deg); } }
+@keyframes hi-egg { 0%, 70%, 100% { transform: rotate(0); } 76%, 88% { transform: rotate(-6deg); } 82%, 94% { transform: rotate(6deg); } }
+@keyframes hi-tulip { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes hi-boat { from { transform: translateY(-1.5px) rotate(-2.5deg); } to { transform: translateY(1.5px) rotate(2.5deg); } }
+@keyframes hi-waves { to { transform: translateX(172px); } }
+@keyframes hi-shine { from { transform: scaleX(0.82); opacity: 0.65; } to { transform: scaleX(1.06); opacity: 1; } }
+@keyframes hi-birds { from { transform: translate(-7px, 2px); } to { transform: translate(9px, -3px); } }
+@keyframes hi-hammock { from { transform: scaleY(0.88); } to { transform: scaleY(1.12); } }
+@keyframes hi-crown { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
