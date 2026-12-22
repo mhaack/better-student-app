@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, mock, test } from "node:test";
 import { clearCache } from "../../public/js/data/cache.js";
-import { chartSelection, getNotenData, hasNewGrades } from "../../public/js/data/noten.js";
+import { bucketDetail, chartSelection, getNotenData, hasNewGrades } from "../../public/js/data/noten.js";
 
 const STUDENT = 7;
 const CONTEXT = {
@@ -191,5 +191,55 @@ describe("chartSelection", () => {
     const { dist, subjectCount } = chartSelection(DATA, { scale: "points_0_15", unit: "points", selected: new Set([7]) });
     assert.equal(dist.count, 0);
     assert.equal(subjectCount, 0);
+  });
+});
+
+describe("bucketDetail", () => {
+  const SUBJECTS = [
+    { subjectId: 1, name: "Mathematik", short: "Ma" },
+    { subjectId: 2, name: "Deutsch", short: "De" },
+    { subjectId: 3, name: "Ökologie", short: "Öko" },
+    { subjectId: 4, name: "Physik", short: "Ph" },
+    { subjectId: 5, name: "Kunst" },
+  ];
+  const entries = (list) => list.map(([subjectId, value, kind = "sl"]) => ({ subjectId, value, kind }));
+  const detail = (list, value, { scale = "grade_1_6", unit = "notes" } = {}) => {
+    const data = { chart: { entries: entries(list) } };
+    return bucketDetail(chartSelection(data, { scale, unit, selected: null }).dist, value, SUBJECTS);
+  };
+
+  test("counts each subject, most first, then by name with German collation", () => {
+    const { subjects, total } = detail([[4, 2], [3, 2], [1, 2], [1, 2, "ka"], [2, 2], [2, 3]], 2);
+    assert.equal(total, 5);
+    assert.deepEqual(
+      subjects.map((s) => [s.short, s.count]),
+      [["Ma", 2], ["De", 1], ["Öko", 1], ["Ph", 1]],
+    );
+  });
+
+  test("rounds the share of all shown grades to a whole percent", () => {
+    assert.equal(detail([[1, 2], [1, 2], [1, 3]], 2).percent, 67);
+  });
+
+  test("falls back to the name of a subject without an abbreviation", () => {
+    assert.equal(detail([[5, 1]], 1).subjects[0].short, "Kunst");
+  });
+
+  test("gives the point range of a Note converted from points", () => {
+    const oberstufe = { scale: "points_0_15", unit: "notes" };
+    assert.deepEqual(detail([[1, 11]], 2, oberstufe).points, [12, 10]);
+    assert.deepEqual(detail([[1, 0]], 6, oberstufe).points, [0, 0]);
+    assert.equal(detail([[1, 2]], 2).points, null);
+  });
+
+  test("finds 0 points", () => {
+    const found = detail([[1, 0]], 0, { scale: "points_0_15", unit: "points" });
+    assert.equal(found.total, 1);
+    assert.equal(found.points, null);
+  });
+
+  test("is null for a value without grades and for no selection", () => {
+    assert.equal(detail([[1, 2]], 3), null);
+    assert.equal(detail([[1, 2]], null), null);
   });
 });

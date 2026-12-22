@@ -99,6 +99,7 @@
   --border-strong: #D9D2C8;
   --chart-grid: #EDE7DE;
   --chart-leader: #B9B0A5;
+  --chart-fade: 0.32;
 
   --text-primary: #1A1714;
   --text-secondary: #57504A;
@@ -188,6 +189,7 @@
   --border-strong: #3A352E;
   --chart-grid: #2E2A24;
   --chart-leader: #5A534B;
+  --chart-fade: 0.45;
 
   --text-primary: #F3F0EA;
   --text-secondary: #B3ABA1;
@@ -261,6 +263,7 @@
     --border-strong: #3A352E;
     --chart-grid: #2E2A24;
   --chart-leader: #5A534B;
+  --chart-fade: 0.45;
 
     --text-primary: #F3F0EA;
     --text-secondary: #B3ABA1;

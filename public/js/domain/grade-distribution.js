@@ -14,6 +14,12 @@ export function pointsToNote(points) {
   return clamped === 0 ? 6 : 5 - Math.floor((clamped - 1) / 3);
 }
 
+/** The point band a Note stands for, highest first: 2 → [12, 10], 6 → [0, 0]. */
+export function notePoints(note) {
+  const band = POINT_VALUES.filter((points) => pointsToNote(points) === note);
+  return [band[0], band.at(-1)];
+}
+
 /** A parsed Note (2.25 for "2-", 1.75 for "2+") as its whole Note 1–6. */
 export function wholeNote(numeric) {
   return Math.max(1, Math.min(6, Math.round(numeric)));
@@ -27,8 +33,9 @@ export function gradeKind(collectionType) {
 /**
  * @param {DistributionEntry[]} entries values are whole Notes on grade_1_6, points on points_0_15
  * @param {{ scale: import('./grades.js').GradeScale, unit: "notes" | "points" }} options
- * @returns {{ unit: "notes" | "points", count: number,
- *   buckets: Array<{ label: string, value: number, ka: number, sl: number, total: number }> }}
+ * @returns {{ unit: "notes" | "points", count: number, converted: boolean,
+ *   buckets: Array<{ label: string, value: number, ka: number, sl: number, total: number,
+ *     subjects: Map<number, number> }> }} `subjects` maps subject id to its number of grades
  */
 export function gradeDistribution(entries, { scale, unit }) {
   const toUnit = scale === "points_0_15" && unit === "notes" ? pointsToNote : (value) => value;
@@ -38,6 +45,7 @@ export function gradeDistribution(entries, { scale, unit }) {
     ka: 0,
     sl: 0,
     total: 0,
+    subjects: new Map(),
   }));
   const byValue = new Map(buckets.map((bucket) => [bucket.value, bucket]));
 
@@ -47,8 +55,9 @@ export function gradeDistribution(entries, { scale, unit }) {
     if (!bucket) continue;
     bucket[entry.kind === "ka" ? "ka" : "sl"] += 1;
     bucket.total += 1;
+    bucket.subjects.set(entry.subjectId, (bucket.subjects.get(entry.subjectId) ?? 0) + 1);
   }
 
   const count = buckets.reduce((total, bucket) => total + bucket.total, 0);
-  return { unit, count, buckets };
+  return { unit, count, buckets, converted: toUnit === pointsToNote };
 }
