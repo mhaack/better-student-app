@@ -63,6 +63,17 @@ Two traps when probing by hand:
 (each also with `…Count` / `…Exists`). A grade has no subject of its own — it
 inherits the subject of its collection.
 
+### Several children: `filter[student]`
+
+The spec (read 2026-12-23) calls `filter[student]` a global filter, "accepted on
+every endpoint", and lists it for `time-tables/current`,
+`substitution-plans/days` and `announcements`. The app sends it on these three
+only for a guardian of several children (`childFilter` in
+`data/repository.js`). **Not yet verified** with such an account: that the
+timetable and day plan then hold only that child's lessons, and that letters
+to guardians stay in the list. `school` and `years` list no filter, so the app
+can't tell children at two schools apart there.
+
 ## Shapes that differ from the obvious guess
 
 - **People**: `forename` + `name`, where `name` is the *surname*

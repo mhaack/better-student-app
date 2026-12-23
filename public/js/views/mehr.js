@@ -230,7 +230,7 @@ export async function renderMehr(container) {
       // The Ferien page still shows the error.
     });
 
-  fetchSchool(selectedId)
+  fetchSchool()
     .then((school) => {
       const target = container.querySelector("#mehr-school");
       if (!target || !school?.name) return;

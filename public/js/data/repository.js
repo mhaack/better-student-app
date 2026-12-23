@@ -29,8 +29,9 @@ export async function fetchStudents() {
   });
 }
 
-export async function fetchSchool(studentId) {
-  return cached(`school:${studentId}`, () => apiFetch("school").then((r) => r?.data ?? null), {
+/** One school per account: the route takes no student. */
+export async function fetchSchool() {
+  return cached("school", () => apiFetch("school").then((r) => r?.data ?? null), {
     staleMs: 60 * 60_000,
   });
 }
@@ -96,6 +97,7 @@ export async function fetchDayPlans(studentId, fromIso, toIso) {
     async () => {
       const days = await apiFetchAll("substitution-plans/days", {
         params: {
+          ...childFilter(studentId),
           "filter[range]": `${fromIso},${toIso}`,
           include: "lessons,subject,teachers,rooms,notes",
         },
@@ -114,7 +116,9 @@ export async function fetchCurrentTimetable(studentId) {
   return cached(
     `timetable:${studentId}`,
     async () => {
-      const res = await apiFetch("time-tables/current", { params: { include: "lessons.times" } });
+      const res = await apiFetch("time-tables/current", {
+        params: { ...childFilter(studentId), include: "lessons.times" },
+      });
       const data = res?.data ?? {};
       return {
         validFrom: data.valid_from,

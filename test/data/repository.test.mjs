@@ -8,10 +8,12 @@ import {
   fetchDayPlans,
   fetchGrades,
   fetchNotifications,
-  fetchSchool,
   markGradeRead,
   markNotificationRead,
 } from "../../public/js/data/repository.js";
+import { storeAccount } from "../../public/js/state/children.js";
+import { MIA, PAUL } from "../support/children.mjs";
+import { memoryWindow } from "../support/storage.mjs";
 
 const FEED = [
   {
@@ -25,23 +27,32 @@ const FEED = [
   },
 ];
 
+// The student each request asked for.
+let queries = [];
+
 /** Records every request; GETs return the feed, POSTs return a body with personal data. */
 function stubApi() {
   const calls = [];
   mock.method(globalThis, "fetch", async (url, init = {}) => {
     calls.push({ path: new URL(url).pathname, method: init.method ?? "GET" });
+    queries.push(new URL(url).searchParams.get("filter[student]"));
     const body = init.method === "POST" ? { data: { notifiable: { email: "eltern@example.invalid" } } } : { data: FEED };
     return { ok: true, status: 200, text: async () => JSON.stringify(body) };
   });
   return calls;
 }
 
-beforeEach(() => clearCache());
-afterEach(() => mock.restoreAll());
+beforeEach(() => {
+  clearCache();
+  queries = [];
+});
+afterEach(() => {
+  mock.restoreAll();
+  delete globalThis.window;
+});
 
 describe("cache keys", () => {
   const routes = {
-    fetchSchool: (id) => fetchSchool(id),
     fetchCurrentTimetable: (id) => fetchCurrentTimetable(id),
     fetchDayPlans: (id) => fetchDayPlans(id, "2026-12-21", "2026-12-25"),
     fetchAnnouncements: (id) => fetchAnnouncements(id),
@@ -53,6 +64,15 @@ describe("cache keys", () => {
       await load(8);
       await load(7);
       assert.equal(calls.length, 2);
+    });
+
+    test(`${name} asks for the child only when there are several`, async () => {
+      stubApi();
+      await load(7);
+      globalThis.window = memoryWindow();
+      storeAccount([MIA, PAUL], "guardian");
+      await load(8);
+      assert.deepEqual(queries, [null, "8"]);
     });
   }
 });

@@ -8,8 +8,8 @@ import { fetchSchulferien } from "../api/schulferien.js";
 import { holidayBlocks, nameBlocks, nextHoliday, schoolCalendar } from "../domain/holidays.js";
 
 /** The official Ferien of the school's state; [] leaves the naming to the heuristic. */
-async function fetchOfficialFerien(studentId) {
-  const school = await fetchSchool(studentId).catch(() => null);
+async function fetchOfficialFerien() {
+  const school = await fetchSchool().catch(() => null);
   return fetchSchulferien(school?.state);
 }
 
@@ -18,7 +18,7 @@ export async function getSchoolCalendar(studentId) {
   // Without a timetable (summer) the official Ferien still count.
   const [timetable, official] = await Promise.all([
     fetchCurrentTimetable(studentId).catch(() => null),
-    fetchOfficialFerien(studentId),
+    fetchOfficialFerien(),
   ]);
   return schoolCalendar(timetable?.noSchoolDates, official);
 }
@@ -30,7 +30,7 @@ export async function getSchoolCalendar(studentId) {
  *   drop the tail of the previous summer break.
  */
 export async function getFerienData(studentId, context = {}) {
-  const [timetable, official] = await Promise.all([fetchCurrentTimetable(studentId), fetchOfficialFerien(studentId)]);
+  const [timetable, official] = await Promise.all([fetchCurrentTimetable(studentId), fetchOfficialFerien()]);
 
   // The year's `from` is two weeks before school starts and would include
   // the end of last summer's break; the first interval is the real start.
