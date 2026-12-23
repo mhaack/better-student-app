@@ -1,8 +1,7 @@
-// Preferences on this device. Not sensitive, so plain localStorage. Parents of
-// several children have one set per child, under "<key>.<student id>"; the plain
-// key is everyone else's and what a child without its own value starts with.
+// Preferences on this device. Not sensitive, so plain localStorage. One set per
+// student, under "bs.<student id>.<name>". The "schulblick.<name>" key is from
+// before that: what a student without an own value starts with.
 import { getSelectedStudentId } from "./auth-store.js";
-import { getChildren } from "./children.js";
 import { DEFAULT_CUTOFF_HOUR, CUTOFF_HOUR_OPTIONS } from "../domain/school-day.js";
 
 const CUTOFF_KEY = "schulblick.dayCutoffHour";
@@ -69,10 +68,10 @@ export function setAccent(value) {
 /** The selected student's own key, as theme-init.js builds it too. */
 function ownKey(key) {
   const id = getSelectedStudentId();
-  return id === null ? null : `${key}.${id}`;
+  return id === null ? null : `bs.${id}.${key.replace("schulblick.", "")}`;
 }
 
-/** The selected child's value, else the shared one; the fallback if it isn't one of `options`. */
+/** The selected student's value, else the old shared one; the fallback if it isn't one of `options`. */
 function readChoice(key, options, fallback) {
   try {
     const own = ownKey(key);
@@ -85,10 +84,7 @@ function readChoice(key, options, fallback) {
 
 function writeSetting(key, value) {
   try {
-    const own = ownKey(key);
-    // An own value stays in charge even if the siblings have left the account.
-    const useOwn = own && (getChildren().length > 0 || window.localStorage.getItem(own) !== null);
-    window.localStorage.setItem(useOwn ? own : key, value);
+    window.localStorage.setItem(ownKey(key) ?? key, value);
   } catch {
     // No storage: applies to this page load only.
   }

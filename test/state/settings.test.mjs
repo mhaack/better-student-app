@@ -129,11 +129,24 @@ describe("settings per child", () => {
     });
   }
 
-  test("an account with one child keeps using the shared value", () => {
-    storeAccount([MIA], "guardian");
+  for (const [who, students, role] of [
+    ["a parent of one child", [MIA], "guardian"],
+    ["a student", [MIA], "student"],
+  ]) {
+    test(`${who} stores under bs.<id>.<setting> too`, () => {
+      window.localStorage.setItem("schulblick.accent", "pflaume");
+      storeAccount(students, role);
+      assert.equal(getAccent(), "pflaume");
+      setAccent("petrol");
+      assert.equal(window.localStorage.getItem(`bs.${MIA.id}.accent`), "petrol");
+      assert.equal(window.localStorage.getItem("schulblick.accent"), "pflaume");
+    });
+  }
+
+  test("stores a child's value under bs.<id>.<setting>", () => {
+    storeAccount([MIA, PAUL], "guardian");
     setAccent("petrol");
-    assert.equal(window.localStorage.getItem("schulblick.accent"), "petrol");
-    assert.equal(window.localStorage.getItem("schulblick.accent.7"), null);
+    assert.equal(window.localStorage.getItem(`bs.${MIA.id}.accent`), "petrol");
   });
 
   test("a child keeps its settings when the sibling leaves the account", () => {

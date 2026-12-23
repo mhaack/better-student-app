@@ -1,4 +1,5 @@
 import { storeAccount } from "../state/children.js";
+import { applyAppearance } from "../state/theme.js";
 import { fetchRole, fetchStudents } from "../data/repository.js";
 import { beginLogin } from "../auth/oauth.js";
 import { isOAuthConfigured } from "../auth/oauth-config.js";
@@ -9,6 +10,8 @@ export async function establishSession() {
   const [students, role] = await Promise.all([fetchStudents(), fetchRole()]);
   if (students.length === 0) throw new Error("Zu diesem Konto wurde kein Schüler-Zugang gefunden.");
   storeAccount(students, role);
+  // Settings are stored per student, so they are only known from here on.
+  applyAppearance();
 }
 
 export function renderLogin(container, { error: initialError = "" } = {}) {

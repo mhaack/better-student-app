@@ -15,7 +15,7 @@
   function readSetting(key) {
     try {
       const id = window.localStorage.getItem(STUDENT_KEY) || window.sessionStorage.getItem(STUDENT_KEY);
-      const own = id ? window.localStorage.getItem(`${key}.${id}`) : null;
+      const own = id ? window.localStorage.getItem(`bs.${id}.${key.replace("schulblick.", "")}`) : null;
       return own === null ? window.localStorage.getItem(key) : own;
     } catch {
       return null;
