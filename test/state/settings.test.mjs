@@ -3,20 +3,19 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import {
   getAccent,
+  getCutoffHour,
   getGradeChart,
   getGradeUnit,
+  getThemePreference,
   setAccent,
+  setCutoffHour,
   setGradeChart,
   setGradeUnit,
+  setThemePreference,
 } from "../../public/js/state/settings.js";
-
-function memoryStorage() {
-  const data = new Map();
-  return {
-    getItem: (key) => (data.has(key) ? data.get(key) : null),
-    setItem: (key, value) => data.set(key, String(value)),
-  };
-}
+import { selectChild, storeAccount } from "../../public/js/state/children.js";
+import { MIA, PAUL } from "../support/children.mjs";
+import { memoryStorage, memoryWindow } from "../support/storage.mjs";
 
 beforeEach(() => {
   globalThis.window = { localStorage: memoryStorage() };
@@ -98,6 +97,50 @@ describe("setAccent", () => {
   });
 
   test("remembers Pink", () => {
+    setAccent("pink");
+    assert.equal(getAccent(), "pink");
+  });
+});
+
+describe("settings per child", () => {
+  const SETTINGS = [
+    ["accent", getAccent, setAccent, "pflaume", "petrol"],
+    ["theme", getThemePreference, setThemePreference, "light", "dark"],
+    ["cutoff hour", getCutoffHour, setCutoffHour, 18, 20],
+    ["grade chart", getGradeChart, setGradeChart, "bar", "donut"],
+    ["grade unit", getGradeUnit, setGradeUnit, "points", "notes"],
+  ];
+
+  beforeEach(() => {
+    globalThis.window = memoryWindow();
+  });
+
+  for (const [name, get, set, shared, own] of SETTINGS) {
+    test(`${name}: a child starts with today's value and changes only its own`, () => {
+      set(shared);
+      storeAccount([MIA, PAUL], "guardian");
+      assert.equal(get(), shared);
+      set(own);
+      assert.equal(get(), own);
+      selectChild(PAUL.id);
+      assert.equal(get(), shared);
+      selectChild(MIA.id);
+      assert.equal(get(), own);
+    });
+  }
+
+  test("an account with one child keeps using the shared value", () => {
+    storeAccount([MIA], "guardian");
+    setAccent("petrol");
+    assert.equal(window.localStorage.getItem("schulblick.accent"), "petrol");
+    assert.equal(window.localStorage.getItem("schulblick.accent.7"), null);
+  });
+
+  test("a child keeps its settings when the sibling leaves the account", () => {
+    storeAccount([MIA, PAUL], "guardian");
+    setAccent("petrol");
+    storeAccount([MIA], "guardian");
+    assert.equal(getAccent(), "petrol");
     setAccent("pink");
     assert.equal(getAccent(), "pink");
   });

@@ -4,6 +4,7 @@ import { classLabel, fullName, shortName } from "../domain/children.js";
 import { unreadCountsByChild } from "../data/notifications.js";
 import { navigate } from "../router.js";
 import { getChildren, getSelectedChild, selectChild } from "../state/children.js";
+import { applyAppearance } from "../state/theme.js";
 import { escapeHtml } from "../util/dom.js";
 import { closeDetailSheet, mountSheet } from "./detail-sheet.js";
 import { ICONS } from "./icons.js";
@@ -86,6 +87,7 @@ function openChildSheet(container, { children, selected, path }) {
     closeDetailSheet(container);
     const child = children.find((c) => c.id === Number(row.dataset.childId));
     if (!selectChild(child.id)) return;
+    applyAppearance();
     navigate(path);
     // navigate() has already drawn the new screen's head.
     document.querySelector(".child-button")?.focus({ preventScroll: true });

@@ -7,9 +7,19 @@ import { getMitteilungenData } from "../data/mitteilungen.js";
 import { getFerienData } from "../data/ferien.js";
 import { relativeDays } from "../components/next-card.js";
 import { ferienRangeLabel } from "./ferien.js";
-import { getThemePreference, setThemePreference, applyAccent } from "../state/theme.js";
+import { applyTheme, applyAccent, applyAppearance } from "../state/theme.js";
 import { canInstall, promptInstall, isStandalone, isIos } from "../state/install.js";
-import { getCutoffHour, setCutoffHour, getGradeChart, setGradeChart, getAccent, setAccent } from "../state/settings.js";
+import {
+  getCutoffHour,
+  setCutoffHour,
+  getThemePreference,
+  setThemePreference,
+  getGradeChart,
+  setGradeChart,
+  getAccent,
+  setAccent,
+} from "../state/settings.js";
+import { shortName } from "../domain/children.js";
 import { CUTOFF_HOUR_OPTIONS } from "../domain/school-day.js";
 import { escapeHtml } from "../util/dom.js";
 import { segmented, setPressed } from "../components/segmented.js";
@@ -73,12 +83,14 @@ export async function renderMehr(container) {
   const selectedId = getSelectedStudentId();
 
   const current = students.find((s) => s.id === selectedId);
+  const children = getChildren();
+  const child = getSelectedChild();
 
   container.innerHTML = `
     <div class="view">
       <div class="heute-head">
         <h1 class="view-title">Mehr</h1>
-        ${childButton(getChildren(), getSelectedChild())}
+        ${childButton(children, child)}
       </div>
       ${
         current
@@ -97,7 +109,7 @@ export async function renderMehr(container) {
         </span>
       </a>
       <div class="section section--tight">
-        <div class="eyebrow">Einstellungen</div>
+        <div class="eyebrow">Einstellungen${child ? ` für ${escapeHtml(shortName(child, children))}` : ""}</div>
         <div class="card settings-group">
           <label class="settings-row">
             <span class="settings-text">
@@ -173,6 +185,7 @@ export async function renderMehr(container) {
 
   container.querySelector("#theme-picker").addEventListener("change", (e) => {
     setThemePreference(e.target.value);
+    applyTheme(e.target.value);
   });
 
   container.querySelector(".ac-setting").addEventListener("click", () => {
@@ -240,6 +253,7 @@ export async function renderMehr(container) {
 
   container.querySelector("#logout-button").addEventListener("click", () => {
     clearSession();
+    applyAppearance();
     resetContext();
     clearCache();
     navigate("/heute");

@@ -4,6 +4,7 @@ import { isAuthenticated, onAuthChange, clearSession, getSelectedStudentId } fro
 import { route, startRouter, currentBasePath, navigate, refresh } from "./router.js";
 import { isCallback, completeLogin } from "./auth/oauth.js";
 import { NAV_DOTS_STALE, renderBottomNav, setNavDot } from "./components/bottom-nav.js";
+import { closeDetailSheet } from "./components/detail-sheet.js";
 import { initSplash } from "./components/splash.js";
 import { renderLogin, establishSession } from "./views/login.js";
 import { renderHeute } from "./views/heute.js";
@@ -20,6 +21,7 @@ import { getMitteilungenData } from "./data/mitteilungen.js";
 import { hasNewGrades } from "./data/noten.js";
 import { fetchRole, fetchStudents } from "./data/repository.js";
 import { storeAccount } from "./state/children.js";
+import { applyAppearance } from "./state/theme.js";
 import { ANNOUNCER_ID } from "./components/child-switcher.js";
 import { ensureContext } from "./state/session.js";
 
@@ -45,8 +47,8 @@ function ensureShell() {
 function freshContainer() {
   const old = app.querySelector("#view-container");
   const fresh = old.cloneNode(false);
-  // Emptied first, so an open sheet notices that it is gone.
-  old.replaceChildren();
+  // An open sheet only cleans up when it leaves its container.
+  closeDetailSheet(old);
   old.replaceWith(fresh);
   return fresh;
 }
@@ -122,7 +124,10 @@ onAuthChange(() => {
 async function refreshAccount() {
   try {
     const [students, role] = await Promise.all([fetchStudents(), fetchRole()]);
-    if (students.length && isAuthenticated() && storeAccount(students, role)) refresh();
+    if (students.length && isAuthenticated() && storeAccount(students, role)) {
+      applyAppearance();
+      refresh();
+    }
   } catch {
     // Offline or a server error: next start.
   }
