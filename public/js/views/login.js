@@ -1,15 +1,14 @@
-import { setStudents, setSelectedStudentId } from "../state/auth-store.js";
-import { fetchStudents } from "../data/repository.js";
+import { storeAccount } from "../state/children.js";
+import { fetchRole, fetchStudents } from "../data/repository.js";
 import { beginLogin } from "../auth/oauth.js";
 import { isOAuthConfigured } from "../auth/oauth-config.js";
 import { rainbowMark } from "../components/rainbow-mark.js";
 
-/** After login: find the account's students and pick one. */
+/** After login: find the account's students and role, and pick a student. */
 export async function establishSession() {
-  const students = await fetchStudents();
+  const [students, role] = await Promise.all([fetchStudents(), fetchRole()]);
   if (students.length === 0) throw new Error("Zu diesem Konto wurde kein Schüler-Zugang gefunden.");
-  setStudents(students);
-  setSelectedStudentId(students[0].id);
+  storeAccount(students, role);
 }
 
 export function renderLogin(container, { error: initialError = "" } = {}) {

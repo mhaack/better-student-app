@@ -164,7 +164,7 @@ export async function renderTermine(container) {
     const context = await ensureContext();
     const [termine, ferien] = await Promise.all([
       getTermineData(studentId, { yearEnd: context.year?.to }),
-      getFerienData(context),
+      getFerienData(studentId, context),
     ]);
 
     const { scale } = context;

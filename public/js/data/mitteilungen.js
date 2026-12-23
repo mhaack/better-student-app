@@ -51,8 +51,8 @@ export function prepareMitteilungen(announcements, today = new Date(), role = nu
   };
 }
 
-export async function getMitteilungenData() {
+export async function getMitteilungenData(studentId) {
   // A failing `/api/me` costs the buttons, not the screen.
-  const [announcements, role] = await Promise.all([fetchAnnouncements(), fetchRole()]);
+  const [announcements, role] = await Promise.all([fetchAnnouncements(studentId), fetchRole()]);
   return prepareMitteilungen(announcements, new Date(), role);
 }

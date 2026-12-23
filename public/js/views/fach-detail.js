@@ -1,5 +1,6 @@
 import { getSelectedStudentId } from "../state/auth-store.js";
 import { ensureContext } from "../state/session.js";
+import { getSelectedChild } from "../state/children.js";
 import { pointsToGradeLabel } from "../domain/grades.js";
 import { escapeHtml } from "../util/dom.js";
 import { formatAverage, scaleUnit } from "../util/format.js";
@@ -126,6 +127,12 @@ export async function renderFachDetail(container, params) {
       intervalId: interval?.id,
       scale,
     });
+
+    // Reached with "back" after a switch: this child doesn't take the subject.
+    if (getSelectedChild() && !course && !data.groups.length) {
+      if (container.isConnected) window.location.replace("#/noten");
+      return;
+    }
 
     const isPoints = scale === "points_0_15";
     container.querySelector(".view").classList.toggle("view--points", isPoints);

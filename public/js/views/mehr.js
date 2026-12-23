@@ -1,4 +1,5 @@
-import { getStudents, getSelectedStudentId, setSelectedStudentId, clearSession } from "../state/auth-store.js";
+import { getStudents, getSelectedStudentId, clearSession } from "../state/auth-store.js";
+import { getChildren, getSelectedChild } from "../state/children.js";
 import { ensureContext, resetContext } from "../state/session.js";
 import { clearCache } from "../data/cache.js";
 import { fetchSchool } from "../data/repository.js";
@@ -13,6 +14,7 @@ import { CUTOFF_HOUR_OPTIONS } from "../domain/school-day.js";
 import { escapeHtml } from "../util/dom.js";
 import { segmented, setPressed } from "../components/segmented.js";
 import { accentRow, openAccentSheet } from "../components/accent-picker.js";
+import { bindChildButton, childButton } from "../components/child-switcher.js";
 import { ICONS } from "../components/icons.js";
 import { navigate } from "../router.js";
 
@@ -70,27 +72,14 @@ export async function renderMehr(container) {
   const students = getStudents();
   const selectedId = getSelectedStudentId();
 
-  const switcher =
-    students.length > 1
-      ? `
-      <div class="section">
-        <div class="eyebrow">Schüler:in</div>
-        <select id="student-switcher" class="interval-picker student-switcher">
-          ${students
-            .map(
-              (s) =>
-                `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${escapeHtml(s.firstName)} ${escapeHtml(s.lastName)}</option>`
-            )
-            .join("")}
-        </select>
-      </div>`
-      : "";
-
   const current = students.find((s) => s.id === selectedId);
 
   container.innerHTML = `
     <div class="view">
-      <h1 class="view-title">Mehr</h1>
+      <div class="heute-head">
+        <h1 class="view-title">Mehr</h1>
+        ${childButton(getChildren(), getSelectedChild())}
+      </div>
       ${
         current
           ? `<div class="card">
@@ -100,7 +89,6 @@ export async function renderMehr(container) {
           : ""
       }
       <a class="card mehr-ferien link-reset" href="#/mehr/ferien" id="mehr-ferien" hidden></a>
-      ${switcher}
       <a class="card card-row mehr-link" href="#/mehr/mitteilungen">
         <span class="row-title">Schulinformationen</span>
         <span class="mehr-link-end">
@@ -205,16 +193,11 @@ export async function renderMehr(container) {
     setPressed(container, "data-grade-chart", button.dataset.gradeChart);
   });
 
-  container.querySelector("#student-switcher")?.addEventListener("change", (e) => {
-    setSelectedStudentId(Number(e.target.value));
-    resetContext();
-    clearCache();
-    navigate("/heute");
-  });
+  bindChildButton(container, "/mehr");
 
   // Loads after the page; without a next break the box stays hidden.
   ensureContext()
-    .then(getFerienData)
+    .then((context) => getFerienData(selectedId, context))
     .then(({ next }) => {
       const box = container.querySelector("#mehr-ferien");
       if (!box || !next) return;
@@ -234,7 +217,7 @@ export async function renderMehr(container) {
       // The Ferien page still shows the error.
     });
 
-  fetchSchool()
+  fetchSchool(selectedId)
     .then((school) => {
       const target = container.querySelector("#mehr-school");
       if (!target || !school?.name) return;
@@ -245,7 +228,7 @@ export async function renderMehr(container) {
       // The class from the student record is enough.
     });
 
-  getMitteilungenData()
+  getMitteilungenData(selectedId)
     .then(({ unreadCount }) => {
       const target = container.querySelector("#mehr-unread");
       if (!target || unreadCount === 0) return;

@@ -1,5 +1,6 @@
 import { fetchAnnouncements, fetchGrades, fetchNotifications, fetchRole } from "./repository.js";
 import { markNewGrades } from "../domain/grades.js";
+import { getChildren } from "../state/children.js";
 
 const KIND_BY_ACTION = { created: "new", updated: "changed" };
 
@@ -70,11 +71,17 @@ function infoItem(entry, announcements) {
   };
 }
 
-/** Filters, dedupes and joins the bell feed for the Benachrichtigungen screen. Pure. */
-export function prepareNotifications(notifications, { grades, announcements, studentId }) {
+/**
+ * Filters, dedupes and joins the bell feed for the Benachrichtigungen screen. Pure.
+ * `siblingsOnly` holds the announcements that only reached other children.
+ */
+export function prepareNotifications(
+  notifications,
+  { grades, announcements, studentId, siblingsOnly = new Set() }
+) {
   const relevant = notifications.filter((n) => {
-    if (n.type === "announcement") return true;
-    // Announcements aren't per child; grade entries are.
+    // Announcement entries don't say which child they are about.
+    if (n.type === "announcement") return !siblingsOnly.has(n.announcementId);
     return n.type === "grade" && n.action in KIND_BY_ACTION && (n.studentId == null || n.studentId === studentId);
   });
 
@@ -86,20 +93,57 @@ export function prepareNotifications(notifications, { grades, announcements, stu
   return { unread, read: sorted.filter((i) => !i.unread), unreadCount: unread.length };
 }
 
+/**
+ * The announcements of the student and the ids that only siblings got. An id in
+ * nobody's list, or a list that didn't load, hides nothing.
+ */
+async function fetchAnnouncementsOf(studentId) {
+  const siblings = getChildren().filter((c) => c.id !== studentId);
+  const [own, ...others] = await Promise.all(
+    [studentId, ...siblings.map((c) => c.id)].map((id) => fetchAnnouncements(id).catch(() => null))
+  );
+  if (!own) return { announcements: [], siblingsOnly: new Set() };
+  const ownIds = new Set(own.map((a) => a.id));
+  const siblingIds = others.flatMap((list) => list ?? []).map((a) => a.id);
+  return { announcements: own, siblingsOnly: new Set(siblingIds.filter((id) => !ownIds.has(id))) };
+}
+
 export async function getNotificationsData(studentId, scale) {
   // A failing `/api/me` only costs the grades' read markers.
-  const [notifications, grades, announcements, role] = await Promise.all([
+  const [notifications, grades, { announcements, siblingsOnly }, role] = await Promise.all([
     fetchNotifications(),
     fetchGrades(studentId, { scale }),
-    // Only needed for the sender; the feed is worth showing without it.
-    fetchAnnouncements().catch(() => []),
+    // Never rejects; the feed is worth showing without the senders.
+    fetchAnnouncementsOf(studentId),
     fetchRole(),
   ]);
   return prepareNotifications(notifications, {
     grades: markNewGrades(grades, role),
     announcements,
     studentId,
+    siblingsOnly,
   });
+}
+
+/**
+ * Unread entries per child id, counted like the bell; empty if the feed fails.
+ * @param {{ id: number }[]} children
+ * @returns {Promise<Map<number, number>>}
+ */
+export async function unreadCountsByChild(children) {
+  try {
+    const notifications = await fetchNotifications();
+    const entries = await Promise.all(
+      children.map(async ({ id }) => {
+        // The count needs no grades: they only add names and links.
+        const options = { grades: [], studentId: id, ...(await fetchAnnouncementsOf(id)) };
+        return [id, prepareNotifications(notifications, options).unreadCount];
+      })
+    );
+    return new Map(entries);
+  } catch {
+    return new Map();
+  }
 }
 
 /** For the bell: a failing feed means no badge, never an error on Heute. */

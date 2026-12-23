@@ -1,4 +1,6 @@
 import { getSelectedStudentId, getStudents } from "../state/auth-store.js";
+import { getChildren, getSelectedChild } from "../state/children.js";
+import { shortName } from "../domain/children.js";
 import { ensureContext } from "../state/session.js";
 import { getHeuteData } from "../data/heute.js";
 import { getMitteilungenData } from "../data/mitteilungen.js";
@@ -8,6 +10,7 @@ import { mitteilungRow } from "./mitteilungen.js";
 import { escapeHtml } from "../util/dom.js";
 import { weekdayOrDate, formatWeekdayDate, formatFullDate, formatClock } from "../util/format.js";
 import { newSticker, gradeValue } from "../components/grade-capsule.js";
+import { bindChildButton, childButton } from "../components/child-switcher.js";
 import { ICONS } from "../components/icons.js";
 import { renderSkeleton, renderErrorState, bindErrorState } from "../components/states.js";
 import { openDetailSheet, bindActivate, markTruncatedRows } from "../components/detail-sheet.js";
@@ -205,10 +208,10 @@ function schoolDayBody(data, state) {
 }
 
 /** New announcements, last and loaded separately so a failure only drops them. */
-async function fillMitteilungen(container) {
+async function fillMitteilungen(container, studentId) {
   let fresh;
   try {
-    ({ fresh } = await getMitteilungenData());
+    ({ fresh } = await getMitteilungenData(studentId));
   } catch {
     return;
   }
@@ -226,8 +229,7 @@ async function fillBell(container, studentId, scale) {
   const bell = container.querySelector("#heute-bell");
   if (!bell) return;
   const count = await unreadNotificationCount(studentId, scale);
-  // The container outlives the route: a stale call must not touch a newer Heute's bell.
-  if (count === 0 || !bell.isConnected || bell.querySelector(".heute-bell__count")) return;
+  if (count === 0) return;
   bell.setAttribute("aria-label", `Benachrichtigungen, ${count} ungelesen`);
   bell.insertAdjacentHTML("beforeend", `<span class="heute-bell__count" aria-hidden="true">${count}</span>`);
 }
@@ -243,18 +245,24 @@ function openNoteDetail(container, note) {
 }
 
 export async function renderHeute(container) {
+  const child = getSelectedChild();
+  const childName = child ? shortName(child, getChildren()) : "";
   container.innerHTML = `
     <div class="view">
       <div class="heute-head">
         <div>
           <h1 class="view-title" id="heute-title">Heute</h1>
-          <div class="view-subtitle" id="heute-subtitle">…</div>
+          <div class="view-subtitle" id="heute-subtitle">${escapeHtml(childName || "…")}</div>
         </div>
-        <button type="button" class="heute-bell" id="heute-bell" aria-label="Benachrichtigungen">${ICONS.bell}</button>
+        <div class="head-icons">
+          ${childButton(getChildren(), child)}
+          <button type="button" class="head-icon" id="heute-bell" aria-label="Benachrichtigungen">${ICONS.bell}</button>
+        </div>
       </div>
       <div id="heute-body" class="view-body">${renderSkeleton()}</div>
     </div>`;
   container.querySelector("#heute-bell").addEventListener("click", () => navigate("/heute/benachrichtigungen"));
+  bindChildButton(container, "/heute");
 
   try {
     const studentId = getSelectedStudentId();
@@ -266,7 +274,9 @@ export async function renderHeute(container) {
     const klasse = data.holiday?.isSummer ? "" : (student?.className ?? "");
     // After the cutoff this shows the next school day; say which.
     container.querySelector("#heute-title").textContent = data.title;
-    container.querySelector("#heute-subtitle").textContent = `${data.dateLabel}${klasse ? ` · ${klasse}` : ""}`;
+    container.querySelector("#heute-subtitle").textContent = [data.dateLabel, childName, klasse]
+      .filter(Boolean)
+      .join(" · ");
 
     const jetzt = () => (data.isToday ? jetztState(new Date(), data.day.lessons) : JETZT_OFF);
     const body = container.querySelector("#heute-body");
@@ -280,7 +290,7 @@ export async function renderHeute(container) {
         lessons.innerHTML = lessonRows(data.day, jetzt());
       });
     }
-    fillMitteilungen(container);
+    fillMitteilungen(container, studentId);
     fillBell(container, studentId, scale);
     markTruncatedRows(body, "[data-note-index]", ".heute-termin__kind");
     bindActivate(body, "[data-test]", (card) => openExamSheet(container, [data.test.exam], card));

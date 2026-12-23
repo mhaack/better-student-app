@@ -3,8 +3,12 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, mock, test } from "node:test";
 import { clearCache } from "../../public/js/data/cache.js";
 import {
+  fetchAnnouncements,
+  fetchCurrentTimetable,
+  fetchDayPlans,
   fetchGrades,
   fetchNotifications,
+  fetchSchool,
   markGradeRead,
   markNotificationRead,
 } from "../../public/js/data/repository.js";
@@ -34,6 +38,24 @@ function stubApi() {
 
 beforeEach(() => clearCache());
 afterEach(() => mock.restoreAll());
+
+describe("cache keys", () => {
+  const routes = {
+    fetchSchool: (id) => fetchSchool(id),
+    fetchCurrentTimetable: (id) => fetchCurrentTimetable(id),
+    fetchDayPlans: (id) => fetchDayPlans(id, "2026-12-21", "2026-12-25"),
+    fetchAnnouncements: (id) => fetchAnnouncements(id),
+  };
+  for (const [name, load] of Object.entries(routes)) {
+    test(`${name} keeps two children apart and reuses one child's answer`, async () => {
+      const calls = stubApi();
+      await load(7);
+      await load(8);
+      await load(7);
+      assert.equal(calls.length, 2);
+    });
+  }
+});
 
 describe("markNotificationRead", () => {
   test("posts to the entry's read route", async () => {

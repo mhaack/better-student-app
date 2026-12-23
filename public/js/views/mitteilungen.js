@@ -1,3 +1,4 @@
+import { getSelectedStudentId } from "../state/auth-store.js";
 import { getMitteilungenData } from "../data/mitteilungen.js";
 import { respondToAnnouncement } from "../data/repository.js";
 import { renderMessage } from "../domain/markdown.js";
@@ -33,7 +34,7 @@ export async function renderMitteilungen(container) {
 
   const body = container.querySelector("#mt-body");
   try {
-    const { items } = await getMitteilungenData();
+    const { items } = await getMitteilungenData(getSelectedStudentId());
     body.innerHTML = items.length
       ? `<div class="mt-list">${items.map((item) => mitteilungRow(item)).join("")}</div>`
       : renderEmptyState("Keine Schulinformationen.");
@@ -111,7 +112,7 @@ export async function renderMitteilung(container, { id }) {
 
   const body = container.querySelector("#mt-detail");
   try {
-    const { items } = await getMitteilungenData();
+    const { items } = await getMitteilungenData(getSelectedStudentId());
     const item = items.find((i) => i.id === Number(id));
     if (!item) {
       // An old link can point past the visibility window.

@@ -463,7 +463,7 @@ button {
   border: 1.5px solid var(--text-disabled);
 }
 
-.ac-row[aria-checked="true"] .ac-radio {
+.ac-row:is([aria-checked="true"], [aria-current="true"]) .ac-radio {
   border-color: var(--text-primary);
   background: radial-gradient(circle, var(--bg) 4px, var(--text-primary) 4.5px);
 }
@@ -475,13 +475,51 @@ button {
   color: var(--text-primary);
 }
 
-.ac-row[aria-checked="true"] .ac-name {
+.ac-row:is([aria-checked="true"], [aria-current="true"]) .ac-name {
   font-weight: 600;
 }
 
 .ac-note {
   font-weight: 400;
   color: var(--text-muted);
+}
+
+/* Kind wählen: the Akzentfarbe rows, two lines high. */
+.cs-row {
+  min-height: 60px;
+  padding: 8px 0;
+}
+
+.cs-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.cs-class {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cs-new {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.child-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
 }
 
 .ac-legend {
@@ -1978,7 +2016,16 @@ button {
   gap: 12px;
 }
 
-.heute-bell {
+.head-icons {
+  flex: none;
+  display: flex;
+}
+
+.head-icons .child-button {
+  margin-right: 0;
+}
+
+.head-icon {
   position: relative;
   flex: none;
   width: var(--touch-target);
@@ -2430,11 +2477,6 @@ button {
 .login-checkbox input {
   width: 20px;
   height: 20px;
-}
-
-.interval-picker.student-switcher {
-  border: 1px solid var(--border);
-  appearance: none;
 }
 
 .student-class {
