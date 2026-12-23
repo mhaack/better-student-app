@@ -106,8 +106,8 @@ async function getFreeDayData(firstSchoolDay, schoolTomorrow, windowDays, now, s
 
   const [timetable, dayPlans, grades, notifications, notes, planned, role] = await Promise.all([
     // Without a timetable there is no first lesson to show.
-    fetchCurrentTimetable().catch(() => ({ lessons: [], validTo: todayIso })),
-    fetchDayPlans(firstSchoolDay, firstSchoolDay).catch(() => []),
+    fetchCurrentTimetable(studentId).catch(() => ({ lessons: [], validTo: todayIso })),
+    fetchDayPlans(studentId, firstSchoolDay, firstSchoolDay).catch(() => []),
     fetchGrades(studentId, { scale }),
     fetchNotifications().catch(() => []),
     fetchJournalNotes(studentId, firstSchoolDay, untilIso),
@@ -171,14 +171,14 @@ export async function getHeuteData(studentId, scale) {
   const cutoff = getCutoffHour();
 
   // The free days decide what is shown, so they load first.
-  const calendar = await getSchoolCalendar();
+  const calendar = await getSchoolCalendar(studentId);
   const pastCutoff = now.getHours() >= cutoff;
   const holiday = heuteHoliday(calendar, isoDate(now), pastCutoff);
   if (holiday) return getHolidayData(holiday, now, studentId, scale);
   const dayOff = heuteDayOff(calendar, isoDate(now), pastCutoff);
   if (dayOff) return getDayOffData(dayOff, now, studentId, scale);
 
-  const timetable = await fetchCurrentTimetable();
+  const timetable = await fetchCurrentTimetable(studentId);
   const day = resolveSchoolDay(now, cutoff, calendar.closed);
   const dayIso = isoDate(day);
   const todayIso = isoDate(now);
@@ -186,7 +186,7 @@ export async function getHeuteData(studentId, scale) {
 
   const [dayPlans, grades, notifications, notes, planned, role] = await Promise.all([
     // The whole Termine window, so a test's sheet shows its day's room.
-    fetchDayPlans(dayIso, notesUntilIso),
+    fetchDayPlans(studentId, dayIso, notesUntilIso),
     fetchGrades(studentId, { scale }),
     // Optional: without the feed, the Noten card falls back to given_at.
     fetchNotifications().catch(() => []),

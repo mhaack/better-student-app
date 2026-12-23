@@ -6,6 +6,7 @@ const TOKEN_KEY = "schulblick.token";
 const SESSION_KEY = "schulblick.session";
 const STUDENTS_KEY = "schulblick.students";
 const SELECTED_STUDENT_KEY = "schulblick.selectedStudentId";
+const ROLE_KEY = "schulblick.role";
 
 let memoryToken = null;
 const listeners = new Set();
@@ -75,7 +76,7 @@ export function getRefreshToken() {
 
 export function clearSession() {
   memoryToken = null;
-  for (const key of [TOKEN_KEY, SESSION_KEY, STUDENTS_KEY, SELECTED_STUDENT_KEY]) {
+  for (const key of [TOKEN_KEY, SESSION_KEY, STUDENTS_KEY, SELECTED_STUDENT_KEY, ROLE_KEY]) {
     try {
       window.localStorage.removeItem(key);
       window.sessionStorage.removeItem(key);
@@ -118,6 +119,15 @@ export function setSelectedStudentId(id) {
 export function getSelectedStudentId() {
   const raw = readFromEitherStorage(SELECTED_STUDENT_KEY);
   return raw ? Number(raw) : null;
+}
+
+/** The account's role from `/api/me` ("guardian", "student"); null until it is known. */
+export function getRole() {
+  return readFromEitherStorage(ROLE_KEY);
+}
+
+export function setRole(role) {
+  storageFor(isRemembered()).setItem(ROLE_KEY, role);
 }
 
 export function onAuthChange(listener) {

@@ -123,7 +123,7 @@ export async function getPlannedKlausuren(studentId, fromIso, toIso) {
     const [entries, groups, timetable] = await Promise.all([
       fetchKlausurPlan(file),
       fetchGroups(studentId),
-      fetchCurrentTimetable(),
+      fetchCurrentTimetable(studentId),
     ]);
     const inRange = entries.filter((e) => e.date >= fromIso && e.date <= toIso);
     return klausurenForStudent(inRange, groups, timetable);

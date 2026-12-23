@@ -55,7 +55,7 @@ export async function getStundenplanData(weekOffset = 0, studentId = null) {
   const dates = Array.from({ length: 5 }, (_, i) => addDays(weekStart, i));
 
   const todayIso = isoDate(today);
-  const calendar = await getSchoolCalendar();
+  const calendar = await getSchoolCalendar(studentId);
   const holiday = holidayAround(calendar, todayIso);
   // The weekend before the Ferien is not yet "during" them.
   const during = holiday && todayIso >= holiday.from ? holiday : null;
@@ -64,8 +64,8 @@ export async function getStundenplanData(weekOffset = 0, studentId = null) {
   const toIso = isoDate(dates[4]);
 
   const [dayPlans, timetable, { exams, homework }] = await Promise.all([
-    fetchDayPlans(fromIso, toIso),
-    fetchCurrentTimetable(),
+    fetchDayPlans(studentId, fromIso, toIso),
+    fetchCurrentTimetable(studentId),
     fetchWeekNotes(studentId, fromIso, toIso),
   ]);
 

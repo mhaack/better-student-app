@@ -1,4 +1,7 @@
-// Non-theme preferences. Not sensitive, so plain localStorage.
+// Preferences on this device. Not sensitive, so plain localStorage. One set per
+// student, under "bs.<student id>.<name>". The "schulblick.<name>" key is from
+// before that: what a student without an own value starts with.
+import { getSelectedStudentId } from "./auth-store.js";
 import { DEFAULT_CUTOFF_HOUR, CUTOFF_HOUR_OPTIONS } from "../domain/school-day.js";
 
 const CUTOFF_KEY = "schulblick.dayCutoffHour";
@@ -8,27 +11,31 @@ const DEFAULT_GRADE_CHART = "bar";
 const GRADE_UNIT_KEY = "schulblick.gradeUnit";
 const GRADE_UNIT_OPTIONS = ["points", "notes"];
 const DEFAULT_GRADE_UNIT = "points";
-// ACCENT_KEY and ACCENT_OPTIONS are duplicated in /theme-init.js; keep them in sync.
+// THEME_KEY, ACCENT_KEY, ACCENT_OPTIONS and the per-child keys are duplicated in
+// /theme-init.js; keep them in sync.
+const THEME_KEY = "schulblick.theme";
+const THEME_OPTIONS = ["system", "light", "dark"];
+const DEFAULT_THEME = "system";
 const ACCENT_KEY = "schulblick.accent";
 const ACCENT_OPTIONS = ["rost", "pflaume", "gruen", "petrol", "pink"];
 const DEFAULT_ACCENT = "rost";
 
 /** The cutoff hour for "Heute"; anything not on the offered list falls back. */
 export function getCutoffHour() {
-  try {
-    const stored = Number(window.localStorage.getItem(CUTOFF_KEY));
-    return CUTOFF_HOUR_OPTIONS.includes(stored) ? stored : DEFAULT_CUTOFF_HOUR;
-  } catch {
-    return DEFAULT_CUTOFF_HOUR;
-  }
+  return Number(readChoice(CUTOFF_KEY, CUTOFF_HOUR_OPTIONS.map(String), DEFAULT_CUTOFF_HOUR));
 }
 
 export function setCutoffHour(hour) {
-  try {
-    window.localStorage.setItem(CUTOFF_KEY, String(hour));
-  } catch {
-    // No storage: applies to this page load only.
-  }
+  writeSetting(CUTOFF_KEY, String(hour));
+}
+
+/** "system", "light" or "dark"; state/theme.js applies it. */
+export function getThemePreference() {
+  return readChoice(THEME_KEY, THEME_OPTIONS, DEFAULT_THEME);
+}
+
+export function setThemePreference(value) {
+  writeSetting(THEME_KEY, value);
 }
 
 /** The Noten chart type: "bar" or "donut"; anything else falls back to "bar". */
@@ -58,10 +65,17 @@ export function setAccent(value) {
   writeSetting(ACCENT_KEY, value);
 }
 
-/** A stored value if it is one of `options`, else the fallback. */
+/** The selected student's own key, as theme-init.js builds it too. */
+function ownKey(key) {
+  const id = getSelectedStudentId();
+  return id === null ? null : `bs.${id}.${key.replace("schulblick.", "")}`;
+}
+
+/** The selected student's value, else the old shared one; the fallback if it isn't one of `options`. */
 function readChoice(key, options, fallback) {
   try {
-    const stored = window.localStorage.getItem(key);
+    const own = ownKey(key);
+    const stored = (own && window.localStorage.getItem(own)) ?? window.localStorage.getItem(key);
     return options.includes(stored) ? stored : fallback;
   } catch {
     return fallback;
@@ -70,7 +84,7 @@ function readChoice(key, options, fallback) {
 
 function writeSetting(key, value) {
   try {
-    window.localStorage.setItem(key, value);
+    window.localStorage.setItem(ownKey(key) ?? key, value);
   } catch {
     // No storage: applies to this page load only.
   }

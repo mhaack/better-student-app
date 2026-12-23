@@ -2,6 +2,7 @@
 // and include here was checked against the live API (2026-09).
 import { apiFetch, apiFetchAll } from "../api/client.js";
 import { cached, invalidate } from "./cache.js";
+import { getChildren } from "../state/children.js";
 import {
   mapStudent,
   mapYear,
@@ -15,6 +16,11 @@ import {
   mapMe,
 } from "../api/mappers.js";
 
+/** Narrows a route that answers for the whole account; with one student there is nothing to narrow. */
+function childFilter(studentId) {
+  return getChildren().length ? { "filter[student]": studentId } : {};
+}
+
 export async function fetchStudents() {
   return cached("students", async () => {
     const res = await apiFetch("students");
@@ -23,6 +29,7 @@ export async function fetchStudents() {
   });
 }
 
+/** One school per account: the route takes no student. */
 export async function fetchSchool() {
   return cached("school", () => apiFetch("school").then((r) => r?.data ?? null), {
     staleMs: 60 * 60_000,
@@ -84,12 +91,13 @@ export async function fetchFinalgrades(studentId, { yearId } = {}) {
 }
 
 /** The published day plan: every lesson of the day, not just the changes. */
-export async function fetchDayPlans(fromIso, toIso) {
+export async function fetchDayPlans(studentId, fromIso, toIso) {
   return cached(
-    `dayplans:${fromIso}:${toIso}`,
+    `dayplans:${studentId}:${fromIso}:${toIso}`,
     async () => {
       const days = await apiFetchAll("substitution-plans/days", {
         params: {
+          ...childFilter(studentId),
           "filter[range]": `${fromIso},${toIso}`,
           include: "lessons,subject,teachers,rooms,notes",
         },
@@ -104,11 +112,13 @@ export async function fetchDayPlans(fromIso, toIso) {
   );
 }
 
-export async function fetchCurrentTimetable() {
+export async function fetchCurrentTimetable(studentId) {
   return cached(
-    "timetable:current",
+    `timetable:${studentId}`,
     async () => {
-      const res = await apiFetch("time-tables/current", { params: { include: "lessons.times" } });
+      const res = await apiFetch("time-tables/current", {
+        params: { ...childFilter(studentId), include: "lessons.times" },
+      });
       const data = res?.data ?? {};
       return {
         validFrom: data.valid_from,
@@ -137,12 +147,11 @@ export async function fetchJournalNotes(studentId, fromIso, toIso) {
   });
 }
 
-export async function fetchAnnouncements() {
-  return cached("announcements", async () => {
-    // Not `guardians`/`students`: they carry personal data. No
-    // filter[student]: a guardian gets every child's in one list.
+export async function fetchAnnouncements(studentId) {
+  return cached(`announcements:${studentId}`, async () => {
+    // Not `guardians`/`students`: they carry personal data.
     const list = await apiFetchAll("announcements", {
-      params: { include: "teacher,readGuardiansCount,readStudentsCount" },
+      params: { ...childFilter(studentId), include: "teacher,readGuardiansCount,readStudentsCount" },
     });
     return list.map(mapAnnouncement);
   });

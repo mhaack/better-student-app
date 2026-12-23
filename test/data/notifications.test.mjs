@@ -5,9 +5,13 @@ import { clearCache } from "../../public/js/data/cache.js";
 import {
   getNotificationsData,
   prepareNotifications,
+  unreadCountsByChild,
   unreadNotificationCount,
 } from "../../public/js/data/notifications.js";
+import { storeAccount } from "../../public/js/state/children.js";
 import { rawAnnouncement } from "../support/announcements.mjs";
+import { MIA, PAUL } from "../support/children.mjs";
+import { memoryWindow } from "../support/storage.mjs";
 
 const STUDENT = 7;
 
@@ -223,6 +227,37 @@ describe("prepareNotifications", () => {
     assert.equal(item.grade, null);
     const [unknown] = prepare([infoEntry()]).unread;
     assert.equal(unknown.sender, null);
+  });
+});
+
+describe("unreadCountsByChild", () => {
+  const feed = [
+    ...RAW_FEED,
+    { ...RAW_FEED[1], id: 4, read_at: null, grade: { ...RAW_FEED[1].grade, id: 102 } },
+    { ...RAW_FEED[2], id: 5, read_at: null, announcement: { id: 11, title: "Klassenfahrt 6a" } },
+  ];
+
+  beforeEach(() => {
+    globalThis.window = memoryWindow();
+    storeAccount([MIA, PAUL], "guardian");
+    mock.method(globalThis, "fetch", async (url) => {
+      const { pathname, searchParams } = new URL(url);
+      const onlyPaul = searchParams.get("filter[student]") === "8";
+      const body = pathname.endsWith("/notifications") ? feed : onlyPaul ? [rawAnnouncement({ id: 11 })] : [];
+      return { ok: true, status: 200, text: async () => JSON.stringify({ data: body }) };
+    });
+  });
+  afterEach(() => {
+    delete globalThis.window;
+  });
+
+  test("counts each child's grades and the letters that reached that child", async () => {
+    assert.deepEqual([...(await unreadCountsByChild([MIA, PAUL]))], [[7, 1], [8, 2]]);
+  });
+
+  test("is empty when the feed fails", async () => {
+    stubApi({ ...WORKING_API, notifications: null });
+    assert.equal((await unreadCountsByChild([MIA, PAUL])).size, 0);
   });
 });
 

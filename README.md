@@ -31,8 +31,8 @@ Not affiliated with beste.schule.
   peach columns.
 - **Ferien** — during the holidays Heute shows a countdown to the first school
   day instead of lessons; a single day off gets its own card.
-- **Mehr** — profile, student switcher (for guardian accounts with several
-  children), logout.
+- **Mehr** — profile, settings, logout. Guardians with several children switch
+  between them with the person icon here and on Heute.
 
 Light and dark, 390 px up.
 

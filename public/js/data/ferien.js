@@ -14,22 +14,23 @@ async function fetchOfficialFerien() {
 }
 
 /** The free days of Heute and Stundenplan, from the same sources as this page. */
-export async function getSchoolCalendar() {
+export async function getSchoolCalendar(studentId) {
   // Without a timetable (summer) the official Ferien still count.
   const [timetable, official] = await Promise.all([
-    fetchCurrentTimetable().catch(() => null),
+    fetchCurrentTimetable(studentId).catch(() => null),
     fetchOfficialFerien(),
   ]);
   return schoolCalendar(timetable?.noSchoolDates, official);
 }
 
 /**
+ * @param {number} studentId
  * @param {{ year?: { from?: string, to?: string, name?: string } }} [context]
  *   the school context's year, used for the "Schuljahr 2026/27" label and to
  *   drop the tail of the previous summer break.
  */
-export async function getFerienData(context = {}) {
-  const [timetable, official] = await Promise.all([fetchCurrentTimetable(), fetchOfficialFerien()]);
+export async function getFerienData(studentId, context = {}) {
+  const [timetable, official] = await Promise.all([fetchCurrentTimetable(studentId), fetchOfficialFerien()]);
 
   // The year's `from` is two weeks before school starts and would include
   // the end of last summer's break; the first interval is the real start.

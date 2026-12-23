@@ -1,24 +1,13 @@
-// Manual dark/light override of the OS preference, via [data-theme] in
-// tokens.css. THEME_KEY is duplicated in /theme-init.js; keep them in sync.
-const THEME_KEY = "schulblick.theme";
+// Applies the theme and accent of state/settings.js to the page: [data-theme]
+// overrides the OS preference and [data-accent] picks the palette in tokens.css.
+import { getAccent, getThemePreference } from "./settings.js";
 
 const THEME_COLOR = { light: "#F6F3EE", dark: "#14120F" };
 
-export function getThemePreference() {
-  try {
-    return window.localStorage.getItem(THEME_KEY) ?? "system";
-  } catch {
-    return "system";
-  }
-}
-
-export function setThemePreference(value) {
-  try {
-    window.localStorage.setItem(THEME_KEY, value);
-  } catch {
-    // No storage: applies to this page load only.
-  }
-  applyTheme(value);
+/** Both, for the selected child: after a switch and once the account is known. */
+export function applyAppearance() {
+  applyTheme(getThemePreference());
+  applyAccent(getAccent());
 }
 
 /**

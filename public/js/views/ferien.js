@@ -1,3 +1,4 @@
+import { getSelectedStudentId } from "../state/auth-store.js";
 import { ensureContext } from "../state/session.js";
 import { getFerienData } from "../data/ferien.js";
 import { ferienStem } from "../domain/holidays.js";
@@ -75,7 +76,8 @@ export async function renderFerien(container) {
 
   const body = container.querySelector("#ferien-body");
   try {
-    const ferien = await getFerienData(await ensureContext());
+    const studentId = getSelectedStudentId();
+    const ferien = await getFerienData(studentId, await ensureContext());
     container.querySelector("#ferien-subtitle").textContent = ferien.yearLabel;
     body.innerHTML = ferienBody(ferien);
   } catch (err) {

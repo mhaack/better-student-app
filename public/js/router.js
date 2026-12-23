@@ -21,6 +21,11 @@ function currentPath() {
   return location.hash.slice(1) || "/heute";
 }
 
+/** Draws the current screen again. */
+export function refresh() {
+  dispatch();
+}
+
 async function dispatch() {
   const path = currentPath();
   for (const { pattern, handler } of routes) {
